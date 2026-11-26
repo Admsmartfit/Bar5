@@ -50,7 +50,7 @@ Clone o repositório ou copie a pasta do projeto `Bar5` para o diretório de sua
 
 ```bash
 cd /opt/
-sudo git clone <URL_DO_REPOSITORIO> boteco
+sudo git clone https://github.com/Admsmartfit/Bar5.git boteco
 cd /opt/boteco
 ```
 
@@ -60,7 +60,7 @@ cd /opt/boteco
 Execute o script de instalação como superusuário (`sudo`):
 
 ```bash
-sudo ./instalar.sh
+sudo bash instalar.sh
 ```
 
 > ⚡ **O que o instalador faz sozinho:**
@@ -158,7 +158,7 @@ Quando o desenvolvedor disponibilizar novidades ou correções no código, você
 Execute o script de atualização:
 
 ```bash
-sudo ./scripts/atualizar.sh --git
+sudo bash scripts/atualizar.sh --git
 ```
 
 > 🛡️ **Mecanismo de Segurança:**
@@ -176,11 +176,11 @@ Se precisar restaurar um backup antigo (por substituição de servidor ou teste)
    ```
 2. Restaure o backup mais recente:
    ```bash
-   sudo ./scripts/restaurar.sh
+   sudo bash scripts/restaurar.sh
    ```
    *Ou informe um arquivo específico:*
    ```bash
-   sudo ./scripts/restaurar.sh backups/boteco_20261007_120000.dump
+   sudo bash scripts/restaurar.sh backups/boteco_20261007_120000.dump
    ```
 
 ---

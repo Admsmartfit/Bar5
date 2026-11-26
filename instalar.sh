@@ -49,7 +49,10 @@ if [[ $E_LINUX -eq 1 && $MODO_DEV -eq 0 ]]; then
     echo "Instalando Docker..."
     apt-get update -qq
     apt-get install -y -qq ca-certificates curl openssl gettext-base
-    curl -fsSL https://get.docker.com | sh
+    if ! curl -fsSL https://get.docker.com | sh; then
+      echo "O script get.docker.com não reconheceu este sistema; instalando o Docker dos pacotes do Ubuntu..."
+      apt-get install -y -qq docker.io docker-compose-v2 docker-buildx || falha "não consegui instalar o Docker"
+    fi
   fi
   systemctl enable --now docker >/dev/null 2>&1 || true
   if ! command -v avahi-daemon >/dev/null 2>&1; then
@@ -57,8 +60,31 @@ if [[ $E_LINUX -eq 1 && $MODO_DEV -eq 0 ]]; then
   fi
   NOME_HOST="$(grep -E '^BOTECO_HOSTNAME=' .env 2>/dev/null | cut -d= -f2 || true)"
   NOME_HOST="${NOME_HOST:-boteco.local}"
-  hostnamectl set-hostname "${NOME_HOST%%.local}" || true
   systemctl enable --now avahi-daemon >/dev/null 2>&1 || true
+  OUTROS_CONTAINERS="$(docker ps -q 2>/dev/null | wc -l)"
+  if [[ "$(hostname)" == "${NOME_HOST%%.local}" ]]; then
+    :
+  elif [[ "${OUTROS_CONTAINERS:-0}" -gt 0 ]]; then
+    # Servidor compartilhado: não renomeia a máquina; publica só o apelido boteco.local
+    command -v avahi-publish >/dev/null 2>&1 || apt-get install -y -qq avahi-utils
+    cat > /etc/systemd/system/boteco-nome-local.service <<EOF
+[Unit]
+Description=Boteco: anuncia ${NOME_HOST} na rede local (Avahi), sem renomear a máquina
+After=avahi-daemon.service network-online.target
+Requires=avahi-daemon.service
+[Service]
+ExecStart=/bin/bash $(pwd)/scripts/nome_local.sh ${NOME_HOST}
+Restart=always
+RestartSec=30
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable --now boteco-nome-local.service >/dev/null 2>&1 || true
+    echo "Servidor compartilhado: o nome da máquina ($(hostname)) foi mantido; ${NOME_HOST} anunciado pelo Avahi."
+  else
+    hostnamectl set-hostname "${NOME_HOST%%.local}" || true
+  fi
 fi
 command -v docker >/dev/null 2>&1 || falha "Docker não encontrado. Instale o Docker e rode de novo."
 docker compose version >/dev/null 2>&1 || falha "Docker Compose v2 não encontrado (comando 'docker compose')."
@@ -76,6 +102,11 @@ if [[ ! -f .env ]]; then
   if [[ $MODO_DEV -eq 1 ]]; then
     sed -i.bak "s|^BACKUP_DIR=.*|BACKUP_DIR=./backups|" .env
   fi
+  # Workers do Odoo pela memória (16 GB -> 4, 8 GB -> 2, menos -> 1). Ajuste no .env se a máquina for compartilhada.
+  MEM_GB="$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo 2>/dev/null || echo 16)"
+  WORKERS=$(( (MEM_GB + 1) / 4 )); (( WORKERS < 1 )) && WORKERS=1; (( WORKERS > 4 )) && WORKERS=4
+  sed -i.bak "s|^ODOO_WORKERS=.*|ODOO_WORKERS=${WORKERS}|" .env
+  echo "Memória: ${MEM_GB} GB -> ODOO_WORKERS=${WORKERS}."
   rm -f .env.bak
   chmod 600 .env
   echo "Criado .env com senhas aleatórias. Guarde uma cópia em local seguro."
@@ -87,6 +118,9 @@ source .env; set +a
 : "${BOTECO_DB:=boteco}" "${ODOO_WORKERS:=4}" "${ODOO_MAX_CRON_THREADS:=1}" "${BACKUP_DIR:=./backups}"
 export BOTECO_DB ODOO_WORKERS ODOO_MAX_CRON_THREADS
 mkdir -p "$BACKUP_DIR"
+if [[ $E_LINUX -eq 1 && $MODO_DEV -eq 0 ]] && [[ "$(df -P "$BACKUP_DIR" | awk 'NR==2 {print $6}')" == "/" ]]; then
+  echo "ATENÇÃO: os backups ($BACKUP_DIR) estão no mesmo disco do sistema. Use um disco separado (BACKUP_DIR no .env)."
+fi
 # Pasta da tela "Atualizar sistema": o Odoo (usuário do contêiner) grava o pedido, o agente do servidor lê
 mkdir -p atualizacao && chmod 777 atualizacao
 
