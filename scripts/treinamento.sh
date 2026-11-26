@@ -19,6 +19,9 @@ gerar_conf() {
       config/odoo.conf > config/odoo-treino.conf
   # Treino não precisa de log em arquivo próprio montado: usa a saída padrão
   sed -i "s#^logfile = .*#logfile =#" config/odoo-treino.conf
+  # Mesmas permissões do odoo.conf: o usuário "odoo" do contêiner (grupo 101) precisa ler
+  chmod 640 config/odoo-treino.conf
+  [[ "$(uname -s)" == Linux ]] && chgrp "${ODOO_GID:-101}" config/odoo-treino.conf || true
 }
 
 case "${1:-recriar}" in

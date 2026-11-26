@@ -135,7 +135,9 @@ renderizar() {
   printf '%s\n' "$conteudo" > "$2"
 }
 renderizar config/odoo.conf.template config/odoo.conf
+# Tem senhas: só o root e o grupo do usuário "odoo" do contêiner (gid 101 na imagem oficial) leem
 chmod 640 config/odoo.conf
+if [[ $E_LINUX -eq 1 ]]; then chgrp "${ODOO_GID:-101}" config/odoo.conf; fi
 
 mkdir -p config/certs
 if [[ ! -f config/certs/boteco.crt ]]; then
