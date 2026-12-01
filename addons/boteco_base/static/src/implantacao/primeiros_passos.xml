@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_base.PrimeirosPassos">
-        <div t-attf-class="o_bt_pp o_action {{ state.dados and state.dados.assistente ? 'o_bt_pp--balao' : '' }}">
+        <div t-attf-class="o_bt_pp o_action {{ state.dados ? 'o_bt_pp--balao' : '' }}">
             <t t-set="d" t-value="state.dados"/>
 
             <!-- ===== Assistente de 5 etapas, num balão sobre o sistema (primeira entrada do dono) ===== -->
@@ -205,54 +205,56 @@
                 </div>
             </div>
 
-            <!-- ===== Lista persistente ===== -->
-            <div t-elif="d" class="o_bt_pp__lista">
-                <header class="o_bt_pp__topo">
-                    <div>
-                        <h1>Primeiros passos</h1>
-                        <p t-if="d.concluida" class="text-success fw-bold mb-0">✅ Implantação concluída. A casa está aberta!</p>
-                        <t t-elif="d.faltam">
-                            <p class="mb-1">Faltam <b t-esc="d.faltam"/> passo(s) obrigatório(s) para abrir a casa:</p>
-                            <div class="o_bt_pp__faltam">
-                                <button t-foreach="faltando" t-as="p" t-key="p.codigo" class="btn btn-sm btn-warning"
-                                        t-on-click="() => this.irPara(p)"><t t-esc="p.titulo"/> ›</button>
-                            </div>
-                        </t>
-                        <p t-else="" class="mb-0">Tudo pronto para abrir a casa! 🎉</p>
-                        <button class="btn btn-link px-0" t-on-click="reabrirAssistente">Abrir o assistente de novo</button>
-                    </div>
-                    <div class="o_bt_pp__progresso">
-                        <div class="o_bt_pp__barra"><div t-attf-style="width: {{ progresso }}%"/></div>
-                        <small><t t-esc="d.feitos"/> de <t t-esc="d.total"/> obrigatórios</small>
-                    </div>
-                </header>
+            <!-- ===== Lista persistente, num balão: um passo por vez ===== -->
+            <div t-elif="d" class="o_bt_pp__assistente o_bt_pp__lista_balao" role="dialog" aria-label="Primeiros passos">
+                <t t-set="p" t-value="passoAtual"/>
+                <div class="o_bt_pp__cabecalho">
+                    <span>Primeiros passos · <t t-esc="d.feitos"/> de <t t-esc="d.total"/> obrigatórios</span>
+                    <button class="btn btn-link btn-sm text-muted" t-on-click="fecharAssistente">Fechar ✕</button>
+                </div>
+                <div class="o_bt_pp__barra mb-3"><div t-attf-style="width: {{ progresso }}%"/></div>
 
-                <section t-foreach="d.fases" t-as="fase" t-key="fase.codigo" class="o_bt_pp__fase">
-                    <h2 t-esc="fase.nome"/>
-                    <div t-foreach="fase.passos" t-as="p" t-key="p.codigo" t-attf-class="o_bt_pp__item {{ p.situacao }}"
-                         t-att-id="'bt-passo-' + p.codigo">
-                        <i t-attf-class="fa fa-lg {{ icone(p) }}"/>
-                        <div class="o_bt_pp__texto">
-                            <div class="o_bt_pp__titulo">
-                                <t t-esc="p.titulo"/>
-                                <span t-if="p.obrigatorio and p.situacao !== 'feito'" class="badge text-bg-warning ms-1">obrigatório</span>
-                                <span t-elif="p.obrigatorio" class="badge text-bg-success ms-1">obrigatório ✓</span>
-                                <span t-else="" class="badge text-bg-secondary ms-1 fw-normal">opcional</span>
-                            </div>
-                            <div class="o_bt_pp__explicacao" t-esc="p.explicacao"/>
-                        </div>
-                        <div class="o_bt_pp__botoes">
-                            <button t-if="p.tem_acao and p.situacao !== 'feito'" class="btn btn-primary" t-on-click="() => this.fazer(p)">Fazer agora</button>
-                            <button t-elif="p.tem_acao" class="btn btn-light" t-on-click="() => this.fazer(p)">Abrir</button>
-                            <button t-if="p.tipo === 'manual' and p.situacao !== 'feito'" class="btn btn-success" t-on-click="() => this.marcar(p, 'feito')">Já fiz</button>
-                            <button t-if="p.artigo" class="btn btn-link" t-on-click="() => this.verAjuda(p)">Ver ajuda</button>
-                            <button t-if="!p.obrigatorio and p.situacao === 'pendente'" class="btn btn-link text-muted" t-on-click="() => this.marcar(p, 'pulado')">Pular por enquanto</button>
-                        </div>
+                <t t-if="d.concluida">
+                    <h1>✅ A casa está aberta!</h1>
+                    <p class="o_bt_pp__dica">A implantação foi concluída. Os passos opcionais continuam aqui quando quiser.</p>
+                </t>
+
+                <div t-if="p" class="o_bt_pp__um_passo" t-att-id="'bt-passo-' + p.codigo">
+                    <small class="text-muted text-uppercase fw-bold" t-esc="p.fase"/>
+                    <h1 class="mt-1"><i t-attf-class="fa {{ icone(p) }} me-1"/> <t t-esc="p.titulo"/></h1>
+                    <div class="mb-2">
+                        <span t-if="p.situacao === 'feito'" class="badge text-bg-success">feito ✓</span>
+                        <span t-elif="p.obrigatorio" class="badge text-bg-warning">obrigatório</span>
+                        <span t-else="" class="badge text-bg-secondary fw-normal">opcional</span>
+                        <span class="text-muted small ms-2">passo <t t-esc="state.atual + 1"/> de <t t-esc="passos.length"/></span>
                     </div>
-                    <div t-if="fase.codigo === 'abrir' and !d.concluida" class="o_bt_pp__abrir">
-                        <button class="btn btn-success btn-lg" t-on-click="abrirCasa">🎉 Abrir a casa</button>
+                    <p class="o_bt_pp__dica" t-esc="p.explicacao"/>
+                    <div class="d-flex flex-wrap gap-2 my-3">
+                        <button t-if="p.tem_acao" t-attf-class="btn {{ p.situacao === 'feito' ? 'btn-light' : 'btn-primary' }}"
+                                t-on-click="() => this.fazer(p)"><t t-esc="p.situacao === 'feito' ? 'Abrir de novo' : 'Fazer agora'"/></button>
+                        <button t-if="p.tipo === 'manual' and p.situacao !== 'feito'" class="btn btn-success"
+                                t-on-click="() => this.marcar(p, 'feito')">Já fiz ✓</button>
+                        <button t-if="p.artigo" class="btn btn-link" t-on-click="() => this.verAjuda(p)">Como fazer?</button>
                     </div>
-                </section>
+                </div>
+
+                <details class="o_bt_pp__todos">
+                    <summary>Ver todos os passos</summary>
+                    <button t-foreach="passos" t-as="q" t-key="q.codigo"
+                            t-attf-class="o_bt_pp__chip {{ q.situacao }} {{ q_index === state.atual ? 'atual' : '' }}"
+                            t-on-click="() => this.irPara(q)">
+                        <i t-attf-class="fa {{ icone(q) }}"/> <t t-esc="q.titulo"/>
+                    </button>
+                    <button class="btn btn-link btn-sm px-0 d-block" t-on-click="reabrirAssistente">Abrir o assistente de 5 etapas de novo</button>
+                </details>
+
+                <div class="o_bt_pp__acoes">
+                    <button class="btn btn-light" t-att-disabled="state.atual === 0" t-on-click="() => this.mover(-1)">‹ Anterior</button>
+                    <button t-if="p and p.situacao !== 'feito'" class="btn btn-link text-muted" t-on-click="() => this.pularPasso(p)">Pular este passo</button>
+                    <button t-if="!d.concluida and !d.faltam" class="btn btn-success" t-on-click="abrirCasa">🎉 Abrir a casa</button>
+                    <button t-elif="state.atual &lt; passos.length - 1" class="btn btn-primary" t-on-click="() => this.mover(1)">Próximo ›</button>
+                    <button t-elif="!d.concluida" class="btn btn-outline-success" t-on-click="abrirCasa">Abrir a casa</button>
+                </div>
             </div>
         </div>
     </t>

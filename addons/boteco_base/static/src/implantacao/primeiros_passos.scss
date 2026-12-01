@@ -113,3 +113,18 @@
 .o_bt_confete { position: fixed; inset: 0; pointer-events: none; z-index: 2000; overflow: hidden;
     span { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: o_bt_confete_cair 1.4s ease-in forwards; } }
 @keyframes o_bt_confete_cair { to { top: 105%; opacity: .2; margin-left: 40px; } }
+
+// Lista de primeiros passos no balão: um passo por vez + "ver todos"
+.o_bt_pp--balao {
+    .o_bt_pp__um_passo h1 { font-size: 1.35rem; }
+    .o_bt_pp__todos { margin: 6px 0 4px;
+        summary { cursor: pointer; color: #2563eb; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+    }
+    .o_bt_pp__chip {
+        display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 5px 8px;
+        border-radius: 8px; font-size: .88rem; color: inherit;
+        &:hover { background: rgba(127, 127, 127, .12); }
+        &.atual { background: rgba(37, 99, 235, .15); font-weight: 700; }
+        &.feito { color: #6b7280; text-decoration: line-through; }
+    }
+}

@@ -18,7 +18,7 @@ export class PrimeirosPassos extends Component {
         this.state = useState({
             dados: null, telaAssistente: 1, ocupado: false, w: null,
             emp: {}, op: { atendimento: ["garcom"], producao_lote: false, ambientes: [] },
-            equipe: [], msg: {}, ips: {}, testes: {},
+            equipe: [], msg: {}, ips: {}, testes: {}, atual: 0,
         });
         onWillStart(() => this.carregar());
     }
@@ -40,6 +40,7 @@ export class PrimeirosPassos extends Component {
     async carregar() {
         const dados = await this.orm.call("boteco.implantacao", "estado", []);
         this.state.dados = dados;
+        this.irParaPendente();
         if (dados.assistente) {
             await this.carregarAssistente();
         }
@@ -83,11 +84,40 @@ export class PrimeirosPassos extends Component {
             .filter((p) => p.obrigatorio && p.situacao !== "feito") : [];
     }
 
+    /** Todos os passos em sequência (com o nome da fase), para o balão mostrar um por vez. */
+    get passos() {
+        const d = this.state.dados;
+        return d ? d.fases.flatMap((f) => f.passos.map((p) => ({ ...p, fase: f.nome }))) : [];
+    }
+
+    get passoAtual() {
+        return this.passos[this.state.atual];
+    }
+
+    /** Abre no primeiro obrigatório que falta (senão no primeiro pendente). */
+    irParaPendente() {
+        const lista = this.passos;
+        let i = lista.findIndex((p) => p.obrigatorio && p.situacao !== "feito");
+        if (i < 0) {
+            i = lista.findIndex((p) => p.situacao === "pendente");
+        }
+        this.state.atual = Math.max(0, i);
+    }
+
     irPara(passo) {
-        const el = document.getElementById("bt-passo-" + passo.codigo);
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        el?.classList.add("o_bt_pp__destaque");
-        setTimeout(() => el?.classList.remove("o_bt_pp__destaque"), 2000);
+        this.state.atual = Math.max(0, this.passos.findIndex((p) => p.codigo === passo.codigo));
+    }
+
+    mover(delta) {
+        this.state.atual = Math.min(this.passos.length - 1, Math.max(0, this.state.atual + delta));
+    }
+
+    /** Opcional fica marcado como pulado; obrigatório só passa para o próximo (continua faltando). */
+    async pularPasso(passo) {
+        if (!passo.obrigatorio && passo.situacao === "pendente") {
+            this.state.dados = await this.orm.call("boteco.implantacao", "marcar", [passo.codigo, "pulado"]);
+        }
+        this.mover(1);
     }
 
     icone(passo) {
@@ -293,7 +323,13 @@ export class PrimeirosPassos extends Component {
     async fazer(passo) {
         const acao = await this.orm.call("boteco.implantacao", "acao", [passo.codigo]);
         // Janela (ex.: Wi-Fi): ao fechar, a lista se atualiza e o passo aparece como feito
-        await this.action.doAction(acao, { onClose: () => this.carregar() });
+        const indice = this.state.atual;
+        await this.action.doAction(acao, {
+            onClose: async () => {
+                await this.carregar();
+                this.state.atual = indice; // volta no mesmo passo, já atualizado
+            },
+        });
     }
 
     verAjuda(passo) {
@@ -302,6 +338,10 @@ export class PrimeirosPassos extends Component {
 
     async marcar(passo, situacao) {
         this.state.dados = await this.orm.call("boteco.implantacao", "marcar", [passo.codigo, situacao]);
+        if (situacao === "feito") {
+            confete();
+            this.mover(1);
+        }
     }
 
     async abrirCasa() {
