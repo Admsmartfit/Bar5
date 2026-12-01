@@ -1,8 +1,8 @@
 /** @odoo-module **/
-// Primeiros passos: assistente de 5 etapas em tela cheia na 1ª entrada do dono (meta: 1º pedido de teste em
+// Primeiros passos: assistente de 5 etapas num balão na 1ª entrada do dono (meta: 1º pedido de teste em
 // menos de 15 min) + lista persistente que se marca sozinha. Cada etapa pode ser pulada (fica pendente na lista).
 
-import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
@@ -21,11 +21,20 @@ export class PrimeirosPassos extends Component {
             equipe: [], msg: {}, ips: {}, testes: {},
         });
         onWillStart(() => this.carregar());
-        // Tela cheia durante o assistente: some a barra do Odoo (menos distração)
-        const telaCheia = () => document.body.classList.toggle("o_bt_pp_tela_cheia", Boolean(this.state.dados?.assistente));
-        onMounted(telaCheia);
-        onPatched(telaCheia);
-        onWillUnmount(() => document.body.classList.remove("o_bt_pp_tela_cheia"));
+    }
+
+    /** CNPJ com 14 números / CEP com 8: busca sozinho, sem precisar tocar em "Buscar". */
+    aoDigitar(ev, tamanho, metodo) {
+        const numeros = (ev.target.value || "").replace(/\D/g, "");
+        if (numeros.length === tamanho && numeros !== this._ultimaBusca?.[metodo]) {
+            this._ultimaBusca = { ...(this._ultimaBusca || {}), [metodo]: numeros };
+            this[metodo]();
+        }
+    }
+
+    /** Fecha o balão; o que já foi salvo fica salvo e o atalho "Falta: …" no topo reabre. */
+    fecharAssistente() {
+        window.location.assign("/odoo");
     }
 
     async carregar() {
@@ -167,6 +176,7 @@ export class PrimeirosPassos extends Component {
         const w = await this.rodar(() => this.orm.call("boteco.implantacao", "salvar_identidade", [this.state.emp]));
         if (w) {
             this.aplicarAssistente(w);
+            this.notification.add(`Dados de "${w.empresa.nome}" salvos.`, { type: "success" });
             this.concluiuEtapa();
         }
     }

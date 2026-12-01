@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_base.PrimeirosPassos">
-        <div class="o_bt_pp o_action">
+        <div t-attf-class="o_bt_pp o_action {{ state.dados and state.dados.assistente ? 'o_bt_pp--balao' : '' }}">
             <t t-set="d" t-value="state.dados"/>
 
-            <!-- ===== Assistente de 5 etapas, em tela cheia (primeira entrada do dono) ===== -->
-            <div t-if="d and d.assistente" class="o_bt_pp__assistente">
+            <!-- ===== Assistente de 5 etapas, num balão sobre o sistema (primeira entrada do dono) ===== -->
+            <div t-if="d and d.assistente" class="o_bt_pp__assistente" role="dialog" aria-label="Configuração inicial">
                 <t t-set="w" t-value="state.w"/>
                 <t t-set="n" t-value="state.telaAssistente"/>
+                <div class="o_bt_pp__cabecalho">
+                    <span>Configuração inicial · etapa <t t-esc="Math.min(n, 5)"/> de 5</span>
+                    <button class="btn btn-link btn-sm text-muted" title="Continuar depois (o que já foi salvo fica salvo)"
+                            t-on-click="fecharAssistente">Continuar depois ✕</button>
+                </div>
                 <ol class="o_bt_pp__etapas" aria-label="Etapas">
                     <li t-foreach="etapas" t-as="nome" t-key="nome_index"
                         t-attf-class="{{ nome_index + 1 === n ? 'atual' : '' }} {{ nome_index + 1 &lt; n ? 'feita' : '' }}"
@@ -21,26 +26,28 @@
                 <!-- 1. Identidade -->
                 <t t-elif="n === 1">
                     <h1>Vamos começar pela sua empresa</h1>
-                    <p class="o_bt_pp__dica">Digite o CNPJ e toque em Buscar: o resto vem sozinho. Sai no cupom, no cardápio e nas notas.</p>
+                    <p class="o_bt_pp__dica">Digite o CNPJ que o resto vem sozinho. Confira e corrija o que precisar: sai no cupom, no cardápio e nas notas.</p>
                     <div class="o_bt_pp__form">
                         <label>CNPJ
                             <div class="d-flex gap-2">
-                                <input class="form-control" t-model="state.emp.cnpj" placeholder="00.000.000/0000-00" inputmode="numeric"/>
+                                <input class="form-control" t-model="state.emp.cnpj" placeholder="só números (busca sozinho)" inputmode="numeric"
+                                       t-on-input="(ev) => this.aoDigitar(ev, 14, 'buscarCnpj')"/>
                                 <button class="btn btn-secondary" t-att-disabled="state.ocupado" t-on-click="buscarCnpj">Buscar</button>
                             </div>
                             <small t-if="state.msg.cnpj" class="text-muted fw-normal" t-esc="state.msg.cnpj"/>
                         </label>
-                        <label>Nome do boteco (fantasia)<input class="form-control" t-model="state.emp.nome" placeholder="Boteco Raiz"/></label>
+                        <label>Nome do boteco (fantasia)<input class="form-control" t-model="state.emp.nome" placeholder="ex.: Bar do Zé"/></label>
                         <label>Razão social<input class="form-control" t-model="state.emp.razao_social"/></label>
                         <div class="o_bt_pp__duas">
                             <label>CEP
                                 <div class="d-flex gap-2">
-                                    <input class="form-control" t-model="state.emp.cep" inputmode="numeric" placeholder="00000-000"/>
+                                    <input class="form-control" t-model="state.emp.cep" inputmode="numeric" placeholder="só números"
+                                           t-on-input="(ev) => this.aoDigitar(ev, 8, 'buscarCep')"/>
                                     <button class="btn btn-light" t-att-disabled="state.ocupado" t-on-click="buscarCep">Buscar</button>
                                 </div>
                                 <small t-if="state.msg.cep" class="text-muted fw-normal" t-esc="state.msg.cep"/>
                             </label>
-                            <label>Telefone / WhatsApp<input class="form-control" t-model="state.emp.telefone" placeholder="(28) 99999-9999"/></label>
+                            <label>Telefone / WhatsApp<input class="form-control" t-model="state.emp.telefone" placeholder="ex.: (27) 99999-9999"/></label>
                         </div>
                         <label>Endereço (rua e número)<input class="form-control" t-model="state.emp.rua"/></label>
                         <div class="o_bt_pp__duas">
@@ -48,7 +55,7 @@
                             <label>Cidade / UF
                                 <div class="d-flex gap-2">
                                     <input class="form-control" t-model="state.emp.cidade"/>
-                                    <input class="form-control" style="max-width:70px" t-model="state.emp.uf" maxlength="2" placeholder="ES"/>
+                                    <input class="form-control" style="max-width:70px" t-model="state.emp.uf" maxlength="2" placeholder="UF"/>
                                 </div>
                             </label>
                         </div>
