@@ -36,6 +36,10 @@ export class QuarentenaDialog extends Component {
         this.state.clientes = Math.max(1, this.state.clientes + delta);
     }
 
+    definirClientes(n) {
+        this.state.clientes = n;
+    }
+
     mudarLinha(linha, delta) {
         linha.nova = Math.max(linha.enviada || 0, linha.nova + delta);
     }

@@ -7,28 +7,45 @@ $boteco-conta: #7c3aed;
 $boteco-pagamento: #2563eb;
 $boteco-atrasada: #dc2626;
 
-.floor-map .table, .table[data-boteco-status] {
-    &[data-boteco-status="ocupada"] { background: $boteco-ocupada !important; color: #fff !important; }
-    &[data-boteco-status="chamou"] { background: $boteco-chamou !important; color: #111 !important; animation: boteco-pulsar 1.2s infinite; }
-    &[data-boteco-status="conta"] { background: $boteco-conta !important; color: #fff !important; animation: boteco-pulsar 1.6s infinite; }
-    &[data-boteco-status="pagamento"] { background: $boteco-pagamento !important; color: #fff !important; }
-    &[data-boteco-status="atrasada"] { background: $boteco-atrasada !important; color: #fff !important; }
+// Mapa de mesas: a situação vira um ANEL colorido + selo, sem pintar a mesa inteira por cima
+// (mantém a cor, a forma — redonda/quadrada — e o número nativos do pos_restaurant).
+.floor-map .table[data-boteco-status], .table[data-boteco-status] {
+    --bt-mesa-cor: transparent;
+    box-shadow: 0 0 0 4px var(--bt-mesa-cor), 0 6px 14px rgba(0, 0, 0, .18);
+    transition: box-shadow .2s;
+    &[data-boteco-status="ocupada"] { --bt-mesa-cor: #{$boteco-ocupada}; }
+    &[data-boteco-status="chamou"] { --bt-mesa-cor: #{$boteco-chamou}; animation: boteco-anel 1.2s infinite; }
+    &[data-boteco-status="conta"] { --bt-mesa-cor: #{$boteco-conta}; animation: boteco-anel 1.6s infinite; }
+    &[data-boteco-status="pagamento"] { --bt-mesa-cor: #{$boteco-pagamento}; }
+    &[data-boteco-status="atrasada"] { --bt-mesa-cor: #{$boteco-atrasada}; }
 }
 
-@keyframes boteco-pulsar {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.35); }
-    50% { box-shadow: 0 0 0 10px rgba(0, 0, 0, 0); }
+// O anel "respira" (em vez de piscar a mesa toda) e para para quem pediu menos movimento
+@keyframes boteco-anel {
+    0%, 100% { box-shadow: 0 0 0 4px var(--bt-mesa-cor), 0 0 0 4px var(--bt-mesa-cor); }
+    50% { box-shadow: 0 0 0 4px var(--bt-mesa-cor), 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .table[data-boteco-status] { animation: none !important; }
 }
 
+// Rodapé da mesa: selo da situação + tempo de permanência
 .o_boteco_mesa_rodape {
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.1;
-    padding-bottom: 2px;
-    .o_boteco_mesa_status { display: block; }
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 0.72rem; font-weight: 700; line-height: 1.1; padding-bottom: 4px; pointer-events: none;
+    .o_boteco_mesa_status {
+        padding: 1px 8px; border-radius: 999px; background: var(--bt-mesa-cor, #6b7280); color: #fff; white-space: nowrap;
+    }
+    .o_boteco_mesa_tempo { font-variant-numeric: tabular-nums; opacity: .85; }
 }
+.table[data-boteco-status="chamou"] .o_boteco_mesa_status { color: #111; }
 
-.o_boteco_atender { min-height: 32px; font-weight: 700; }
+// "Atendido": pílula no canto de cima, fora do número da mesa
+.o_boteco_atender {
+    min-height: 28px; padding: 2px 10px; font-weight: 700; font-size: .75rem; border-radius: 999px;
+    top: 0; right: 0; transform: translate(35%, -45%);
+    background: #eab308; color: #111; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
 
 // Popup de autorização: botões grandes (alvo >= 48 px)
 .o_boteco_autorizacao {

@@ -30,20 +30,6 @@
                 <p style="color:var(--bt-texto-suave);font-size:15px">Atualiza sozinha a cada minuto. Última verificação (UTC): <t t-esc="dados['verificado_em']"/></p>
                 <p><a class="bt-botao" href="/odoo/action-boteco_base.action_boteco_impressora" style="display:inline-block;line-height:48px;text-decoration:none">Impressoras e "Imprimir teste"</a></p>
             </main>
-            <style>
-                .bt-saude-geral { padding: 20px; border-radius: 14px; font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 16px; }
-                .bt-saude-geral--ok { background: var(--bt-pronto); color: #fff; }
-                .bt-saude-geral--alerta { background: var(--bt-preparando); color: #111; }
-                .bt-saude-geral--erro { background: var(--bt-atrasado); color: #fff; }
-                .bt-saude-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-                .bt-saude-item { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: var(--bt-superficie); border-left: 8px solid var(--bt-aguardando); }
-                .bt-saude-item--ok { border-left-color: var(--bt-pronto); }
-                .bt-saude-item--alerta { border-left-color: var(--bt-preparando); }
-                .bt-saude-item--erro { border-left-color: var(--bt-atrasado); }
-                .bt-saude-item__marca { font-size: 24px; width: 32px; text-align: center; font-weight: 800; }
-                .bt-saude-item__nome { font-weight: 700; }
-                .bt-saude-item__detalhe { color: var(--bt-texto-suave); font-size: 16px; }
-            </style>
         </t>
     </template>
 </odoo>

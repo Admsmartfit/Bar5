@@ -95,6 +95,40 @@ export class BotecoMesa extends Component {
         return null;
     }
 
+    /** Etapas da linha do tempo de "Minha conta". */
+    get ETAPAS() {
+        return ["validação", "preparando", "a caminho", "entregue"];
+    }
+
+    etapaItem(item) {
+        const st = (item.status || "").toLowerCase();
+        if (st.includes("entregue")) {
+            return 3;
+        }
+        if (st.includes("caminho") || st.includes("pronto")) {
+            return 2;
+        }
+        if (st.includes("prepar")) {
+            return 1;
+        }
+        return 0;
+    }
+
+    descontoPct(oferta) {
+        const de = oferta.preco_normal || 0;
+        return de > oferta.preco ? Math.round(((de - oferta.preco) * 100) / de) : 0;
+    }
+
+    /** Toque na oferta: adiciona e dá um retorno visual na hora (o cliente vê que entrou). */
+    tocarOferta(ev, oferta) {
+        const cartao = ev.currentTarget;
+        cartao.classList.remove("bt-oferta--ok");
+        void cartao.offsetWidth; // reinicia a animação
+        cartao.classList.add("bt-oferta--ok");
+        navigator.vibrate?.(30);
+        this.adicionar(oferta.product_id);
+    }
+
     formatar(valor) {
         return this.selfOrder.formatMonetary ? this.selfOrder.formatMonetary(valor) : `R$ ${Number(valor || 0).toFixed(2).replace(".", ",")}`;
     }

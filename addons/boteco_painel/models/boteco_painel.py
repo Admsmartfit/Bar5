@@ -29,6 +29,50 @@ class BotecoPainel(models.AbstractModel):
         }
 
     @api.model
+    def _serie(self, hoje, company, dias=14):
+        """Faturamento e clientes por noite nos últimos dias (minigráficos do painel)."""
+        inicio = hoje - timedelta(days=dias - 1)
+        pedidos = self.env["pos.order"].sudo().search([
+            ("boteco_dia_operacao", ">=", inicio), ("boteco_dia_operacao", "<=", hoje), ("company_id", "=", company.id),
+            ("state", "in", ("draft", "paid", "done", "invoiced")), ("boteco_tipo_conta", "!=", "funcionario")])
+        por_dia = {inicio + timedelta(days=i): [0.0, 0] for i in range(dias)}
+        for p in pedidos:
+            if p.boteco_dia_operacao in por_dia:
+                por_dia[p.boteco_dia_operacao][0] += p.amount_total
+                por_dia[p.boteco_dia_operacao][1] += max(p.customer_count or 0, 1 if p.table_id else 0)
+        dias_ordem = sorted(por_dia)
+        return {
+            "dias": [d.strftime("%d/%m") for d in dias_ordem],
+            "faturamento": [round(por_dia[d][0], 2) for d in dias_ordem],
+            "clientes": [por_dia[d][1] for d in dias_ordem],
+        }
+
+    @api.model
+    def _canais_mes(self, hoje, company):
+        """Faturamento do mês por canal: salão (garçom), tablet/QR, balcão e bares (B2B)."""
+        mes_inicio = hoje.replace(day=1)
+        pedidos = self.env["pos.order"].sudo().search([
+            ("boteco_dia_operacao", ">=", mes_inicio), ("boteco_dia_operacao", "<=", hoje), ("company_id", "=", company.id),
+            ("state", "in", ("paid", "done", "invoiced")), ("boteco_tipo_conta", "!=", "funcionario")])
+        tem_origem = "source" in pedidos._fields
+        canais = {"Salão (garçom)": 0.0, "Tablet e QR": 0.0, "Balcão": 0.0}
+        for p in pedidos:
+            if tem_origem and p.source in ("kiosk", "mobile"):
+                canais["Tablet e QR"] += p.amount_total
+            elif p.table_id:
+                canais["Salão (garçom)"] += p.amount_total
+            else:
+                canais["Balcão"] += p.amount_total
+        if company.boteco_recurso_ativo("vendas_b2b"):
+            vendas = self.env["sale.order"].sudo().search([
+                ("state", "=", "sale"), ("company_id", "=", company.id),
+                ("date_order", ">=", fields.Datetime.to_datetime(mes_inicio))])
+            canais["Bares (B2B)"] = sum(vendas.mapped("amount_total"))
+        total = sum(canais.values())
+        return [{"nome": nome, "valor": round(valor, 2), "pct": round(valor * 100.0 / total, 1) if total else 0.0}
+                for nome, valor in canais.items()]
+
+    @api.model
     def dados(self):
         company = self.env.company
         agora = fields.Datetime.now()
@@ -118,6 +162,8 @@ class BotecoPainel(models.AbstractModel):
             "pagar_vencido": {"quantidade": len(pagar), "valor": round(sum(pagar.mapped("amount_residual")), 2)},
             "alertas": alertas,
             "oportunidades_compra": self._oportunidades_compra(company),
+            "serie": self._serie(hoje, company),
+            "canais": self._canais_mes(hoje, company),
         }
 
     @api.model

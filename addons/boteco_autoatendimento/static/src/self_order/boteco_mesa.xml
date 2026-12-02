@@ -18,13 +18,21 @@
     <t t-name="boteco_autoatendimento.BotecoMesa">
         <t t-if="ativo">
             <!-- Ofertas relâmpago no topo -->
-            <div t-if="ofertas.length and !state.descanso" class="bt-ofertas">
-                <button t-foreach="ofertas" t-as="oferta" t-key="oferta.id" class="bt-oferta" t-on-click="() => this.adicionar(oferta.product_id)">
-                    <span class="bt-oferta__raio">⚡</span>
-                    <span class="bt-oferta__nome" t-esc="oferta.nome"/>
-                    <span class="bt-oferta__de" t-esc="formatar(oferta.preco_normal)"/>
-                    <span class="bt-oferta__por" t-esc="formatar(oferta.preco)"/>
-                    <span class="bt-oferta__resta">restam <t t-esc="oferta.restante"/></span>
+            <div t-if="ofertas.length and !state.descanso" class="bt-ofertas" role="region" aria-label="Ofertas relâmpago">
+                <button t-foreach="ofertas" t-as="oferta" t-key="oferta.id" class="bt-oferta" t-on-click="(ev) => this.tocarOferta(ev, oferta)">
+                    <img class="bt-oferta__foto" t-attf-src="/web/image/product.product/{{oferta.product_id}}/image_128" alt="" loading="lazy"/>
+                    <span class="bt-oferta__corpo">
+                        <span class="bt-oferta__selo"><svg class="bt-ico bt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><t t-if="descontoPct(oferta)">-<t t-esc="descontoPct(oferta)"/>%</t><t t-else="">Oferta</t></span>
+                        <span class="bt-oferta__nome" t-esc="oferta.nome"/>
+                        <span class="bt-oferta__precos">
+                            <span class="bt-oferta__por" t-esc="formatar(oferta.preco)"/>
+                            <s class="bt-oferta__de" t-esc="formatar(oferta.preco_normal)"/>
+                        </span>
+                        <span t-if="oferta.restante" class="bt-oferta__resta">
+                            <span class="bt-oferta__barra"><i t-attf-style="width: {{ Math.min(100, oferta.restante * 10) }}%"/></span>
+                            restam <t t-esc="oferta.restante"/>
+                        </span>
+                    </span>
                 </button>
             </div>
 
@@ -34,17 +42,17 @@
             <!-- Barra fixa -->
             <nav class="bt-barra" aria-label="Atendimento da mesa">
                 <button class="bt-barra__btn" t-att-class="{'ativo': mesa.chamou_garcom}" t-on-click="() => this.tocarChamar('garcom')">
-                    <span class="bt-barra__icone">🙋</span><span>Chamar garçom</span>
+                    <svg class="bt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" /><path d="M19 3v4m-2-2h4"/></svg><span>Chamar garçom</span>
                 </button>
                 <button class="bt-barra__btn" t-on-click="() => this.abrirPedirDeNovo()" t-att-disabled="mesa.estado !== 'aprovado'">
-                    <span class="bt-barra__icone">🔁</span><span>Pedir de novo</span>
+                    <svg class="bt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5"/></svg><span>Pedir de novo</span>
                 </button>
                 <button class="bt-barra__btn" t-on-click="() => this.abrirConta()" t-att-disabled="mesa.estado !== 'aprovado'">
-                    <span class="bt-barra__icone">🧾</span><span>Minha conta</span>
+                    <svg class="bt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Minha conta</span>
                 </button>
                 <button class="bt-barra__btn bt-barra__btn--conta" t-att-class="{'ativo': mesa.pediu_conta}"
                         t-on-click="() => this.tocarChamar('conta')" t-att-disabled="mesa.estado !== 'aprovado'">
-                    <span class="bt-barra__icone">💳</span><span>Pedir a conta</span>
+                    <svg class="bt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pedir a conta</span>
                 </button>
                 <button t-if="mesa.tablet" class="bt-barra__sair" t-on-click="() => this.abrirSaida()" aria-label="Gerente">⚙</button>
             </nav>
@@ -58,8 +66,16 @@
                         <ul t-else="" class="bt-lista">
                             <li t-foreach="mesa.conta.itens" t-as="item" t-key="item_index">
                                 <span class="bt-lista__qtd" t-esc="item.quantidade"/>
-                                <span class="bt-lista__nome" t-esc="item.nome"/>
-                                <span class="bt-status" t-att-data-status="item.status" t-esc="item.status"/>
+                                <span class="bt-lista__nome">
+                                    <t t-esc="item.nome"/>
+                                    <span class="bt-etapas" t-att-aria-label="'Situação: ' + item.status">
+                                        <t t-foreach="ETAPAS" t-as="etapa" t-key="etapa">
+                                            <i t-attf-class="bt-etapas__ponto {{ etapa_index &lt;= etapaItem(item) ? 'feito' : '' }}"/>
+                                            <i t-if="!etapa_last" t-attf-class="bt-etapas__linha {{ etapa_index &lt; etapaItem(item) ? 'feito' : '' }}"/>
+                                        </t>
+                                        <small class="bt-status" t-att-data-status="item.status" t-esc="item.status"/>
+                                    </span>
+                                </span>
                                 <span class="bt-lista__valor" t-esc="formatar(item.total)"/>
                             </li>
                         </ul>
@@ -170,7 +186,7 @@
                     <button class="bt-bebidas__enviar" t-att-disabled="!totalItens or state.enviando or !mesa.mesa_aberta"
                             t-on-click="() => this.enviarBebidas()">
                         <t t-if="state.enviando">Enviando…</t>
-                        <t t-elif="totalItens">Enviar para o bar (<t t-esc="totalItens"/>) · <t t-esc="formatar(totalValor)"/></t>
+                        <t t-elif="totalItens"><span class="bt-bebidas__contador" t-esc="totalItens"/> Enviar para o bar · <t t-esc="formatar(totalValor)"/></t>
                         <t t-else="">Escolha as bebidas</t>
                     </button>
                 </footer>
@@ -178,13 +194,20 @@
 
             <!-- Tela de descanso (tablet parado) -->
             <div t-if="state.descanso" class="bt-descanso" t-on-click="() => this.state.descanso = false">
-                <div class="bt-descanso__titulo">Toque para pedir 🍺</div>
+                <div class="bt-descanso__titulo">Toque para pedir</div>
                 <div class="bt-descanso__ofertas">
                     <div t-foreach="ofertas" t-as="oferta" t-key="oferta.id" class="bt-descanso__oferta">
-                        <div>⚡ <t t-esc="oferta.nome"/></div>
-                        <div class="bt-descanso__preco" t-esc="formatar(oferta.preco)"/>
+                        <img t-attf-src="/web/image/product.product/{{oferta.product_id}}/image_512" alt=""/>
+                        <div class="bt-descanso__info">
+                            <div class="bt-descanso__nome"><svg class="bt-ico bt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> <t t-esc="oferta.nome"/></div>
+                            <div class="bt-descanso__preco" t-esc="formatar(oferta.preco)"/>
+                        </div>
                     </div>
-                    <div t-if="selfOrder.botecoCardapio?.happyAtivo" class="bt-descanso__oferta">É happy hour! Preços especiais agora.</div>
+                    <div t-if="selfOrder.botecoCardapio?.happyAtivo" class="bt-descanso__happy">É happy hour! Preços especiais agora.</div>
+                </div>
+                <div class="bt-descanso__cta">Toque na tela para ver o cardápio
+                    <span class="bt-descanso__dedo" aria-hidden="true">👆</span></div>
+                <div class="d-none">
                 </div>
             </div>
         </t>

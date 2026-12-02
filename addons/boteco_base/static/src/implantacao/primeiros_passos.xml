@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_base.PrimeirosPassos">
-        <div t-attf-class="o_bt_pp o_action {{ state.dados ? 'o_bt_pp--balao' : '' }}">
+        <div t-attf-class="o_bt_pp o_bt_ui o_action {{ state.dados ? 'o_bt_pp--balao' : '' }}">
             <t t-set="d" t-value="state.dados"/>
 
             <!-- ===== Assistente de 5 etapas, num balão sobre o sistema (primeira entrada do dono) ===== -->

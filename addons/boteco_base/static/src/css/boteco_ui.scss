@@ -1,0 +1,80 @@
+// Design System do Boteco no backend (Fase 1 do plano de modernização).
+// Só variáveis e classes com prefixo .o_bt_* / .o_boteco_*: nada de reset global no Odoo.
+//
+// Tokens semânticos (--bt-ui-*): as telas do Boteco usam SÓ estes nomes, nunca hexadecimais soltos.
+// Tema claro = padrão; tema escuro = as mesmas variáveis com cores escuras de verdade (ver abaixo).
+
+$bt-ui-raio: 14px !default;
+$bt-ui-raio-sm: 10px !default;
+
+:root {
+    --bt-ui-fundo: #f4f6f9;
+    --bt-ui-superficie: #ffffff;
+    --bt-ui-superficie-2: #f3f4f6;
+    --bt-ui-borda: #e2e8f0;
+    --bt-ui-borda-forte: #cbd5e1;
+    --bt-ui-texto: #111827;
+    --bt-ui-texto-suave: #4b5563;
+    --bt-ui-texto-fraco: #6b7280;
+    --bt-ui-destaque: var(--bt-cor, #714b67);
+    --bt-ui-info: #2563eb;
+    --bt-ui-bom: #16a34a;
+    --bt-ui-atencao: #d97706;
+    --bt-ui-ruim: #dc2626;
+    --bt-ui-conta: #7c3aed;
+    --bt-ui-sombra: 0 6px 20px rgba(15, 23, 42, .08);
+    --bt-ui-sombra-forte: 0 18px 50px rgba(15, 23, 42, .3);
+    --bt-ui-raio: #{$bt-ui-raio};
+    --bt-ui-raio-sm: #{$bt-ui-raio-sm};
+    --bt-ui-alvo: 48px;
+    --bt-ui-foco: 3px solid var(--bt-ui-destaque);
+}
+
+// Tema escuro semântico: o tema escuro geral do Odoo Community é por inversão de cores (boteco_aparencia.scss).
+// Os componentes do Boteco marcados com .o_bt_ui saem da inversão e usam cores escuras próprias:
+// gradientes, sombras e cores de status ficam corretos (verde continua verde, sem "lavar").
+html[data-bt-escuro] .o_bt_ui {
+    filter: invert(1) hue-rotate(180deg);
+    color-scheme: dark;
+    --bt-ui-fundo: #0f141c;
+    --bt-ui-superficie: #171d27;
+    --bt-ui-superficie-2: #212835;
+    --bt-ui-borda: #2a3342;
+    --bt-ui-borda-forte: #3b4658;
+    --bt-ui-texto: #f1f5f9;
+    --bt-ui-texto-suave: #cbd5e1;
+    --bt-ui-texto-fraco: #94a3b8;
+    --bt-ui-info: #60a5fa;
+    --bt-ui-bom: #22c55e;
+    --bt-ui-atencao: #f59e0b;
+    --bt-ui-ruim: #f87171;
+    --bt-ui-sombra: 0 6px 20px rgba(0, 0, 0, .35);
+    --bt-ui-sombra-forte: 0 18px 50px rgba(0, 0, 0, .6);
+    color: var(--bt-ui-texto);
+    // Dentro do componente, imagens já estão "desinvertidas" pelo próprio componente
+    img, video, canvas, [style*="background-image"] { filter: none; }
+    // Campos e botões do Bootstrap seguem as cores escuras
+    --bs-body-bg: var(--bt-ui-superficie);
+    --bs-body-color: var(--bt-ui-texto);
+    --bs-border-color: var(--bt-ui-borda);
+    --bs-secondary-color: var(--bt-ui-texto-suave);
+    --bs-tertiary-bg: var(--bt-ui-fundo);
+    .form-control, .form-select { background-color: var(--bt-ui-superficie-2); color: var(--bt-ui-texto); border-color: var(--bt-ui-borda-forte); }
+    .text-muted { color: var(--bt-ui-texto-fraco) !important; }
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3 { color: var(--bt-ui-texto); }
+    .btn-outline-secondary { --bs-btn-color: var(--bt-ui-texto-suave); --bs-btn-border-color: var(--bt-ui-borda-forte);
+                             --bs-btn-hover-bg: var(--bt-ui-superficie-2); --bs-btn-hover-color: var(--bt-ui-texto); }
+    .btn-link { --bs-btn-color: var(--bt-ui-info); }
+    .btn-light { --bs-btn-bg: var(--bt-ui-superficie-2); --bs-btn-color: var(--bt-ui-texto); --bs-btn-border-color: var(--bt-ui-borda);
+                 --bs-btn-hover-bg: var(--bt-ui-borda); --bs-btn-hover-color: var(--bt-ui-texto);
+                 background-color: var(--bt-ui-superficie-2); color: var(--bt-ui-texto); border-color: var(--bt-ui-borda); }
+}
+
+// Acessibilidade comum a todos os componentes do Boteco
+.o_bt_ui, .o_bt_recursos, .o_bt_ajuda {
+    :focus-visible { outline: var(--bt-ui-foco); outline-offset: 2px; }
+    .o_bt_num, [data-num] { font-variant-numeric: tabular-nums; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .o_bt_ui *, .o_bt_ui *::before, .o_bt_ui *::after { animation: none !important; transition: none !important; }
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_painel.PainelDono">
-        <div class="o_boteco_painel">
+        <div class="o_boteco_painel o_bt_ui">
             <!-- Topo fixo: a noite, quando atualizou e o botão de atualizar -->
             <header class="pn__topo">
                 <div>
@@ -45,11 +45,23 @@
                         <div class="pn__kpi-valor" t-esc="reais(d.noite.faturamento)"/>
                         <span t-if="tendencia(d.variacao_faturamento)" t-attf-class="pn__chip pn__chip--{{ tendencia(d.variacao_faturamento).cor }}"
                               t-esc="tendencia(d.variacao_faturamento).texto"/>
+                        <t t-set="sp" t-value="sparkline(d.serie and d.serie.faturamento)"/>
+                        <svg t-if="sp.linha" class="pn__spark" viewBox="0 0 100 32" preserveAspectRatio="none" role="img"
+                             t-att-aria-label="'Faturamento nos últimos ' + d.serie.dias.length + ' dias'">
+                            <path class="pn__spark-area" t-att-d="sp.area"/>
+                            <path class="pn__spark-linha" t-att-d="sp.linha" vector-effect="non-scaling-stroke"/>
+                        </svg>
                         <div class="pn__kpi-sub">Pago <t t-esc="reais(d.noite.faturamento_pago)"/> · <t t-esc="d.noite.contas_abertas"/> conta(s) aberta(s)</div>
                     </div>
                     <div class="pn__kpi">
                         <div class="pn__kpi-rotulo"><i class="fa fa-users"/> Clientes</div>
                         <div class="pn__kpi-valor" t-esc="d.noite.clientes"/>
+                        <t t-set="sp" t-value="sparkline(d.serie and d.serie.clientes)"/>
+                        <svg t-if="sp.linha" class="pn__spark" viewBox="0 0 100 32" preserveAspectRatio="none" role="img"
+                             t-att-aria-label="'Clientes nos últimos ' + d.serie.dias.length + ' dias'">
+                            <path class="pn__spark-area" t-att-d="sp.area"/>
+                            <path class="pn__spark-linha" t-att-d="sp.linha" vector-effect="non-scaling-stroke"/>
+                        </svg>
                         <span t-if="tendencia(d.variacao_clientes)" t-attf-class="pn__chip pn__chip--{{ tendencia(d.variacao_clientes).cor }}"
                               t-esc="tendencia(d.variacao_clientes).texto"/>
                     </div>
@@ -80,7 +92,11 @@
                     <div class="pn__col pn__col_esq">
                         <section class="pn__bloco">
                             <h2><i class="fa fa-trophy"/> Mais vendidos hoje</h2>
-                            <div t-if="!d.mais_vendidos.length" class="pn__vazio">Nenhuma venda ainda. Os itens aparecem aqui conforme os pedidos saem.</div>
+                            <div t-if="!d.mais_vendidos.length" class="pn__vazio">
+                                <i class="fa fa-cutlery fa-2x d-block mb-2"/>
+                                Nenhuma venda ainda hoje. Os itens aparecem aqui conforme os pedidos saem.
+                                <button class="btn btn-link px-0 d-block" t-on-click="() => this.abrir('point_of_sale.action_pos_config_kanban')">Abrir o PDV ›</button>
+                            </div>
                             <div t-foreach="d.mais_vendidos" t-as="i" t-key="i_index" class="pn__linha-barra">
                                 <div class="pn__linha-topo">
                                     <span><b class="pn__pos" t-esc="i_index + 1"/> <t t-esc="i.nome"/></span>
@@ -88,6 +104,26 @@
                                 </div>
                                 <div class="pn__barra pn__barra--fina"><div t-attf-style="width: {{ pctRanking(i, d.mais_vendidos) }}%"/></div>
                             </div>
+                        </section>
+
+                        <section t-if="d.canais and d.canais.length" class="pn__bloco">
+                            <h2><i class="fa fa-random"/> Vendas do mês por canal</h2>
+                            <t t-set="total_canais" t-value="d.canais.reduce((t, c) =&gt; t + c.valor, 0)"/>
+                            <div t-if="!total_canais" class="pn__vazio">Ainda sem vendas fechadas neste mês.</div>
+                            <t t-else="">
+                                <div class="pn__pilha" role="img" aria-label="Divisão das vendas do mês por canal">
+                                    <div t-foreach="d.canais" t-as="c" t-key="c.nome" t-if="c.pct"
+                                         t-attf-style="width: {{ c.pct }}%; background: {{ corCanal(c_index) }}" t-att-title="c.nome + ': ' + c.pct + '%'"/>
+                                </div>
+                                <div class="pn__legenda">
+                                    <div t-foreach="d.canais" t-as="c" t-key="c.nome" class="pn__legenda-item">
+                                        <i t-attf-style="background: {{ corCanal(c_index) }}"/>
+                                        <span t-esc="c.nome"/>
+                                        <b class="pn__num" t-esc="reais(c.valor)"/>
+                                        <small class="text-muted" t-esc="c.pct + '%'"/>
+                                    </div>
+                                </div>
+                            </t>
                         </section>
 
                         <section class="pn__bloco">

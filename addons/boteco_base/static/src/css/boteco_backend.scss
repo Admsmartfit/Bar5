@@ -33,11 +33,25 @@
     align-items: flex-start;
     gap: 14px;
     padding: 14px 16px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--bt-ui-borda-forte); background: var(--bt-ui-superficie);
     border-radius: 12px;
     .o_field_boolean_toggle { flex: 0 0 auto; margin-top: 2px; transform: scale(1.25); transform-origin: left top; }
     .o_bt_recurso__texto { flex: 1 1 auto; min-width: 0; }
     .o_bt_recurso__nome { display: block; font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
-    .o_bt_recurso__ajuda { color: #4b5563; line-height: 1.4; }
-    &:has(input:checked) { border-color: #16a34a; box-shadow: inset 4px 0 0 #16a34a; }
+    .o_bt_recurso__ajuda { color: var(--bt-ui-texto-suave); line-height: 1.4; }
+    &:has(input:checked) { border-color: var(--bt-ui-bom); box-shadow: inset 4px 0 0 var(--bt-ui-bom); }
 }
+
+// Busca rápida da Central de Recursos + contador por aba
+.o_bt_central_busca {
+    position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px;
+    .fa-search { position: absolute; left: 14px; color: var(--bt-ui-texto-fraco); }
+    input { flex: 1 1 320px; max-width: 520px; padding-left: 38px; min-height: 44px; border-radius: 999px; }
+    .o_bt_central_busca__aviso { color: var(--bt-ui-texto-suave); }
+}
+.o_bt_central .o_notebook_headers .nav-link[data-bt-achados]:not([data-bt-achados=""])::after {
+    content: attr(data-bt-achados); margin-left: 6px; font-size: .72rem; font-weight: 700; padding: 0 7px;
+    border-radius: 999px; background: var(--bt-ui-info); color: #fff;
+}
+.o_bt_central .o_notebook_headers .nav-link[data-bt-achados="0"] { opacity: .45; }
+.o_bt_central .o_notebook_headers .nav-link[data-bt-achados="0"]::after { background: var(--bt-ui-texto-fraco); }

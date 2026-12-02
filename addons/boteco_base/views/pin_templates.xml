@@ -9,12 +9,12 @@
                 <meta name="theme-color" content="#111827"/>
                 <meta name="mobile-web-app-capable" content="yes"/>
                 <title t-esc="titulo or 'Boteco'"/>
-                <t t-call-assets="boteco_base.assets_pin" t-js="false"/>
+                <t t-call-assets="boteco_base.assets_ui" t-js="false"/>
                 <t t-out="head or ''"/>
             </head>
             <body t-att-class="body_classe or ''">
                 <t t-out="0"/>
-                <t t-call-assets="boteco_base.assets_pin" t-css="false"/>
+                <t t-call-assets="boteco_base.assets_ui" t-css="false"/>
             </body>
         </html>
     </template>

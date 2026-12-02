@@ -1,31 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="estilo_checklist" name="Boteco: estilo dos checklists">
-        <style>
-            .ck { max-width: 640px; margin: 0 auto; padding: 16px; font-size: 17px; }
-            .ck h1 { font-size: 24px; margin: 6px 0 12px; }
-            .ck a.cartao { display: block; padding: 16px; margin-bottom: 10px; border-radius: 14px; text-decoration: none;
-                color: inherit; border: 2px solid var(--bt-borda, #cbd5e1); }
-            .ck a.cartao.atrasado { border-color: #dc2626; background: #fef2f2; }
-            .ck .hora { font-size: 14px; opacity: .75; }
-            .ck .item { padding: 14px 0; border-bottom: 1px solid var(--bt-borda, #e5e7eb); }
-            .ck .item b { display: block; margin-bottom: 8px; }
-            .ck .critico { color: #b91c1c; font-size: 13px; font-weight: 700; }
-            .ck .simnao { display: flex; gap: 10px; }
-            .ck .simnao label { flex: 1; }
-            .ck .simnao input { position: absolute; opacity: 0; width: 1px; }
-            .ck .simnao span { display: block; text-align: center; padding: 14px 0; border-radius: 12px; font-weight: 800;
-                border: 2px solid var(--bt-borda, #94a3b8); }
-            .ck .simnao input:checked + span { background: #16a34a; border-color: #16a34a; color: #fff; }
-            .ck .simnao .nao input:checked + span { background: #dc2626; border-color: #dc2626; }
-            .ck input[type=number], .ck input[type=password], .ck input[type=text], .ck textarea {
-                width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px;
-                border: 1px solid var(--bt-borda, #cbd5e1); }
-            .ck .botao { display: block; width: 100%; margin-top: 18px; min-height: 56px; border: 0; border-radius: 14px;
-                font-size: 19px; font-weight: 800; background: var(--bt-primaria, #0b6e4f); color: #fff; }
-            .ck .erro { padding: 12px; border-radius: 10px; background: #fee2e2; color: #7f1d1d; margin: 10px 0; }
-            .ck .ok { padding: 12px; border-radius: 10px; background: #dcfce7; color: #14532d; margin: 10px 0; font-weight: 700; }
-        </style>
+        <!-- Estilo no Design System compartilhado: boteco_base/static/src/css/boteco_telas.css -->
     </template>
 
     <template id="tela_lista" name="Boteco: checklists do dia">

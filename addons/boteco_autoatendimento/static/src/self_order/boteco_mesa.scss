@@ -1,31 +1,50 @@
 // Barra fixa e painéis do tablet/QR. Textos >= 16 px, alvos >= 56 px, contraste AA.
 .bt-barra {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 1040;
-    display: flex; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: #111827; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+    display: flex; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(17, 24, 39, .96); backdrop-filter: blur(10px); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.22);
+    border-radius: 18px 18px 0 0;
 }
 body { padding-bottom: 84px; }
 .bt-barra__btn {
-    flex: 1; min-height: 64px; border: 0; border-radius: 12px; background: #1f2937; color: #f9fafb;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
-    &.ativo { background: #eab308; color: #111; }
-    &--conta { background: #7c3aed; }
+    flex: 1; min-height: 64px; border: 0; border-radius: 14px; background: transparent; color: #e5e7eb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 700;
+    transition: background .15s, transform .1s;
+    &:active { transform: scale(.95); }
+    &.ativo { background: rgba(234, 179, 8, .2); color: #fde047; }
+    &--conta { background: #7c3aed; color: #fff; }
     &--conta.ativo { background: #a78bfa; color: #111; }
-    &[disabled] { opacity: 0.45; }
+    &[disabled] { opacity: 0.4; }
 }
-.bt-barra__icone { font-size: 22px; line-height: 1; }
+.bt-ico { width: 26px; height: 26px; flex: 0 0 auto; }
+.bt-ico--sm { width: 14px; height: 14px; vertical-align: -2px; }
 .bt-barra__sair { width: 40px; border: 0; background: transparent; color: #6b7280; font-size: 18px; }
 
-.bt-ofertas { display: flex; gap: 8px; overflow-x: auto; padding: 8px; background: #fef3c7; }
-.bt-oferta {
-    flex: 0 0 auto; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; text-align: left;
-    border: 2px solid #f59e0b; border-radius: 12px; background: #fff; padding: 8px 12px; min-height: 56px; font-size: 16px;
+// Ofertas relâmpago: carrossel com encaixe (scroll-snap), foto, selo de desconto e estoque
+.bt-ofertas {
+    display: flex; gap: 10px; overflow-x: auto; padding: 10px 12px; scroll-snap-type: x mandatory;
+    scroll-padding: 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    background: linear-gradient(90deg, #fff7ed, #fef3c7);
+    &::-webkit-scrollbar { display: none; }
 }
-.bt-oferta__raio { grid-row: span 3; font-size: 26px; align-self: center; }
-.bt-oferta__nome { font-weight: 800; }
-.bt-oferta__de { text-decoration: line-through; color: #6b7280; font-size: 14px; }
+.bt-oferta {
+    flex: 0 0 min(78vw, 300px); scroll-snap-align: start; display: flex; gap: 10px; align-items: center; text-align: left;
+    border: 0; border-radius: 16px; background: #fff; padding: 8px; min-height: 84px; font-size: 15px;
+    box-shadow: 0 4px 14px rgba(180, 83, 9, .15);
+    &--ok { animation: bt-ok .5s ease; }
+}
+.bt-oferta__foto { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; background: #fde68a; flex: 0 0 auto; }
+.bt-oferta__corpo { display: grid; gap: 2px; min-width: 0; }
+.bt-oferta__selo { justify-self: start; display: inline-flex; gap: 4px; align-items: center; padding: 1px 8px; border-radius: 999px;
+    background: #dc2626; color: #fff; font-size: 12px; font-weight: 800; }
+.bt-oferta__nome { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-oferta__precos { display: flex; gap: 8px; align-items: baseline; }
+.bt-oferta__de { color: #6b7280; font-size: 13px; }
 .bt-oferta__por { font-weight: 900; color: #b45309; font-size: 18px; }
-.bt-oferta__resta { font-size: 13px; color: #92400e; grid-column: 2; }
+.bt-oferta__resta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #92400e; }
+.bt-oferta__barra { flex: 1; height: 5px; border-radius: 999px; background: #fde68a; overflow: hidden;
+    i { display: block; height: 100%; background: #f59e0b; } }
+@keyframes bt-ok { 30% { transform: scale(1.05); box-shadow: 0 0 0 4px #16a34a; } }
 
 .bt-aviso {
     margin: 8px; padding: 12px 14px; border-radius: 12px; font-size: 16px; font-weight: 600;
@@ -41,7 +60,14 @@ body { padding-bottom: 84px; }
 }
 .bt-vazio { color: #6b7280; padding: 16px 0; }
 .bt-lista { list-style: none; padding: 0; margin: 0; }
-.bt-lista li { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+.bt-lista li { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+.bt-lista__nome { font-weight: 600; }
+// Linha do tempo do item: validação -> preparando -> a caminho -> entregue
+.bt-etapas { display: flex; align-items: center; gap: 0; margin-top: 6px; flex-wrap: wrap; row-gap: 4px;
+    .bt-status { margin-left: 10px; } }
+.bt-etapas__ponto { width: 12px; height: 12px; border-radius: 50%; background: #e5e7eb; flex: 0 0 auto;
+    &.feito { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .2); } }
+.bt-etapas__linha { width: 22px; height: 3px; background: #e5e7eb; &.feito { background: #16a34a; } }
 .bt-lista__qtd { font-weight: 800; }
 .bt-lista__valor { font-weight: 700; }
 .bt-status {
@@ -71,14 +97,29 @@ body { padding-bottom: 84px; }
     .ok { background: #16a34a; color: #fff; }
 }
 
+// Tela de descanso: vitrine com as fotos das ofertas
 .bt-descanso {
-    position: fixed; inset: 0; z-index: 1060; background: linear-gradient(160deg, #111827, #78350f);
-    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center;
+    position: fixed; inset: 0; z-index: 1060; background: radial-gradient(circle at 30% 20%, #78350f, #111827 70%);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center;
+    padding: 24px;
 }
-.bt-descanso__titulo { font-size: 44px; font-weight: 900; animation: bt-respirar 2.5s infinite; }
-.bt-descanso__ofertas { display: grid; gap: 12px; font-size: 24px; }
-.bt-descanso__oferta { background: rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 16px 24px; }
-.bt-descanso__preco { font-size: 36px; font-weight: 900; color: #fde68a; }
+.bt-descanso__titulo { font-size: 48px; font-weight: 900; letter-spacing: -.02em; }
+.bt-descanso__ofertas { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.bt-descanso__oferta { width: 240px; background: rgba(255, 255, 255, .1); border-radius: 20px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .35); animation: bt-flutuar 6s ease-in-out infinite;
+    &:nth-child(2) { animation-delay: -2s; } &:nth-child(3) { animation-delay: -4s; }
+    img { width: 100%; height: 160px; object-fit: cover; display: block; background: rgba(255, 255, 255, .08); } }
+.bt-descanso__info { padding: 12px 14px; }
+.bt-descanso__nome { font-size: 18px; font-weight: 700; }
+.bt-descanso__preco { font-size: 32px; font-weight: 900; color: #fde68a; }
+.bt-descanso__happy { align-self: center; background: #16a34a; border-radius: 999px; padding: 10px 20px; font-size: 20px; font-weight: 800; }
+.bt-descanso__cta { font-size: 22px; font-weight: 700; padding: 14px 28px; border-radius: 999px; background: #f59e0b; color: #111;
+    animation: bt-respirar 2.5s infinite; }
+.bt-descanso__dedo { margin-left: 6px; }
+@keyframes bt-flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+    .bt-descanso__oferta, .bt-descanso__cta, .bt-oferta--ok { animation: none !important; }
+}
 @keyframes bt-respirar { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
 // QR expresso de bebidas (Etapa 36): tela cheia, botões grandes, uma mão só
@@ -93,8 +134,12 @@ body { padding-bottom: 84px; }
         h2 { font-size: 1.15rem; font-weight: 800; margin: 14px 0 6px; color: inherit; }
         h3 { font-size: .95rem; font-weight: 700; margin: 12px 0 4px; opacity: .8; text-transform: uppercase; color: inherit; } }
     &__busca { width: 100%; font-size: 1.05rem; padding: 10px 12px; border: 1px solid rgba(0, 0, 0, .25); border-radius: 10px; }
-    &__rodape { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(0, 0, 0, .12); }
-    &__enviar { width: 100%; min-height: 56px; border: 0; border-radius: 14px; font-size: 1.15rem; font-weight: 800;
+    &__rodape { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 0;
+        position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bt-fundo, #fff) 30%); }
+    &__contador { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; margin-right: 6px;
+        border-radius: 999px; background: #fff; color: var(--bt-destaque, #0b6e4f); font-weight: 900; }
+    &__enviar { width: 100%; min-height: 60px; border: 0; border-radius: 999px; font-size: 1.15rem; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(11, 110, 79, .35);
         background: var(--bt-destaque, #0b6e4f); color: #fff;
         &:disabled { opacity: .5; } }
 }

@@ -1,13 +1,15 @@
 // Painel do dono — layout de dashboard moderno, claro e escuro (usa as cores do tema do Odoo).
 .o_boteco_painel {
-    --pn-fundo: var(--bs-tertiary-bg, #f4f6f9);
-    --pn-cartao: var(--bs-body-bg, #fff);
-    --pn-borda: var(--bs-border-color, #e2e8f0);
-    --pn-suave: var(--bs-secondary-color, #64748b);
-    --pn-bom: #16a34a;
-    --pn-atencao: #d97706;
-    --pn-ruim: #dc2626;
-    --pn-destaque: #2563eb;
+    // Tokens do Design System (boteco_base/static/src/css/boteco_ui.scss): claro e escuro corretos
+    --pn-fundo: var(--bt-ui-fundo);
+    --pn-cartao: var(--bt-ui-superficie);
+    --pn-borda: var(--bt-ui-borda);
+    --pn-suave: var(--bt-ui-texto-suave);
+    --pn-bom: var(--bt-ui-bom);
+    --pn-atencao: var(--bt-ui-atencao);
+    --pn-ruim: var(--bt-ui-ruim);
+    --pn-destaque: var(--bt-ui-info);
+    color: var(--bt-ui-texto);
 
     // A ação do Odoo tem altura fixa: a rolagem precisa ser daqui (antes o conteúdo cortava embaixo)
     height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -100,6 +102,20 @@
     .pn__oport { padding: 10px 0; border-top: 1px solid var(--pn-borda); &:first-of-type { border-top: 0; padding-top: 0; } }
     .pn__oport-topo { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
     .pn__oport-preco { font-size: .92rem; margin: 2px 0; }
+
+    // ---------------- minigráficos (SVG puro)
+    .pn__spark { width: 100%; height: 34px; margin: 2px 0; overflow: visible; }
+    .pn__spark-linha { fill: none; stroke: var(--pn-destaque); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .pn__spark-area { fill: color-mix(in srgb, var(--pn-destaque) 16%, transparent); stroke: none; }
+    .pn__kpi--principal .pn__spark-linha { stroke: #fff; }
+    .pn__kpi--principal .pn__spark-area { fill: rgba(255, 255, 255, .18); }
+
+    // ---------------- canais (barra empilhada + legenda)
+    .pn__pilha { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--bt-ui-superficie-2); gap: 2px; }
+    .pn__legenda { display: grid; gap: 6px; margin-top: 12px; }
+    .pn__legenda-item { display: grid; grid-template-columns: 12px 1fr auto 52px; gap: 8px; align-items: center; font-size: .9rem;
+        i { width: 12px; height: 12px; border-radius: 4px; } small { text-align: right; } }
+    .pn__vazio .fa { color: var(--bt-ui-texto-fraco); }
 
     // Compatibilidade com blocos de outros módulos (ex.: Cartões e Pix)
     .pn__contas { display: flex; flex-wrap: wrap; gap: 8px; }

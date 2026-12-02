@@ -61,6 +61,7 @@ Fundação do Sistema Boteco Raiz (Etapa 0 do PRD).
     ],
     "assets": {
         "web.assets_backend": [
+            "boteco_base/static/src/css/boteco_ui.scss",
             "boteco_base/static/src/css/boteco_backend.scss",
             "boteco_base/static/src/js/botao_ajuda.js",
             "boteco_base/static/src/js/botao_ajuda.xml",
@@ -78,10 +79,17 @@ Fundação do Sistema Boteco Raiz (Etapa 0 do PRD).
             "boteco_base/static/src/implantacao/systray_primeiros_passos.scss",
             "boteco_base/static/src/js/central_recursos.js",
         ],
-        "boteco_base.assets_pin": [
+        # Telas web avulsas (/boteco/pin, saude, portaria, checklist, ponto, contagem, /reservar): Design System único
+        "boteco_base.assets_ui": [
             "boteco_base/static/src/css/boteco_tokens.css",
+            "boteco_base/static/src/css/boteco_telas.css",
             "boteco_base/static/src/pin/pin.css",
             "boteco_base/static/src/pin/pin.js",
+            "boteco_base/static/src/js/boteco_telas.js",
+        ],
+        # Nome antigo, mantido para quem ainda chama
+        "boteco_base.assets_pin": [
+            ("include", "boteco_base.assets_ui"),
         ],
     },
     "post_init_hook": "post_init_hook",

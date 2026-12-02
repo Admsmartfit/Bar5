@@ -3,7 +3,7 @@
     <t t-name="boteco_base.AjudaPainel">
         <t t-if="estado.aberto">
             <div class="o_bt_ajuda_fundo" t-on-click="() => this.ajuda.fechar()"/>
-            <aside class="o_bt_ajuda" role="dialog" aria-label="Ajuda rápida" t-on-keydown="aoTeclar">
+            <aside class="o_bt_ajuda o_bt_ui" role="dialog" aria-label="Ajuda rápida" t-on-keydown="aoTeclar">
                 <header class="o_bt_ajuda__topo">
                     <i class="fa fa-search"/>
                     <input t-ref="busca" class="o_bt_ajuda__busca" type="search" autocomplete="off"

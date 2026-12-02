@@ -2,26 +2,16 @@
 <odoo>
     <!-- Etapa 20: tela da portaria. O leitor de código de barras "digita" e manda Enter. -->
     <template id="portaria_tela" name="Portaria – validador de saída">
-        <t t-call="web.layout">
-            <t t-set="head">
-                <meta name="viewport" content="width=device-width, initial-scale=1"/>
-                <style>
-                    body { margin: 0; font-family: system-ui, sans-serif; background: #1f2937; color: #fff; }
-                    .pt { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 16px; transition: background .2s; }
-                    .pt[data-cor=verde] { background: #15803d; }
-                    .pt[data-cor=vermelho] { background: #b91c1c; }
-                    .pt[data-cor=cinza] { background: #374151; }
-                    .pt__titulo { font-size: clamp(48px, 12vw, 140px); font-weight: 900; text-align: center; }
-                    .pt__detalhe { font-size: clamp(20px, 4vw, 40px); text-align: center; }
-                    .pt input { font-size: 28px; padding: 12px 16px; border-radius: 12px; border: 0; width: min(520px, 100%); text-align: center; }
-                </style>
-            </t>
-            <div class="pt" id="pt" data-cor="cinza">
-                <div class="pt__titulo" id="pt-titulo"><t t-if="ativo">Bipe a comanda</t><t t-else="">Recurso desligado</t></div>
-                <div class="pt__detalhe" id="pt-detalhe">
+        <t t-call="boteco_base.layout_boteco">
+            <t t-set="titulo" t-value="'Portaria'"/>
+            <div class="ptr" id="pt" data-cor="cinza">
+                <div class="ptr__icone" id="pt-icone" aria-hidden="true">🎫</div>
+                <div class="ptr__titulo" id="pt-titulo" role="status" aria-live="assertive"><t t-if="ativo">Bipe a comanda</t><t t-else="">Recurso desligado</t></div>
+                <div class="ptr__detalhe" id="pt-detalhe">
                     <t t-if="not ativo">Ligue "Validador de saída na portaria" na Central de Recursos.</t>
                 </div>
                 <input t-if="ativo" id="pt-codigo" autofocus="autofocus" autocomplete="off" placeholder="Código da comanda ou MESA 5"/>
+                <ol t-if="ativo" class="ptr__historico" id="pt-historico" aria-label="Últimas comandas bipadas"/>
             </div>
             <script>
                 (function () {
@@ -41,15 +31,26 @@
                             });
                             const dados = (await r.json()).result || { cor: "vermelho", titulo: "Erro", detalhe: "" };
                             tela.dataset.cor = dados.cor;
+                            document.getElementById("pt-icone").textContent = dados.cor === "verde" ? "✔" : "✖";
                             document.getElementById("pt-titulo").textContent = dados.titulo;
+                            // Histórico das últimas 5 comandas (conferência rápida do segurança)
+                            const hist = document.getElementById("pt-historico");
+                            const li = document.createElement("li");
+                            li.dataset.cor = dados.cor;
+                            li.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) +
+                                " · " + codigo + " · " + dados.titulo;
+                            hist.prepend(li);
+                            while (hist.children.length > 5) { hist.lastElementChild.remove(); }
                             document.getElementById("pt-detalhe").textContent = dados.detalhe || "";
                         } catch (e) {
                             tela.dataset.cor = "vermelho";
+                            document.getElementById("pt-icone").textContent = "✖";
                             document.getElementById("pt-titulo").textContent = "Sem conexão";
                         }
                         clearTimeout(volta);
                         volta = setTimeout(() => {
                             tela.dataset.cor = "cinza";
+                            document.getElementById("pt-icone").textContent = "🎫";
                             document.getElementById("pt-titulo").textContent = "Bipe a comanda";
                             document.getElementById("pt-detalhe").textContent = "";
                         }, 6000);

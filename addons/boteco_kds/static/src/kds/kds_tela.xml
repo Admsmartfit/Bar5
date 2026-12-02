@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_kds.KdsTela">
-        <div class="o_boteco_kds" t-att-data-modo="modo">
+        <div class="o_boteco_kds o_boteco_nao_inverter" t-att-data-modo="modo">
             <header class="o_boteco_kds__topo">
                 <div class="o_boteco_kds__titulo" t-esc="titulo"/>
-                <div class="o_boteco_kds__contadores">
-                    <span class="chip chip--fila">Fila <b t-esc="contadores.fila"/></span>
-                    <span class="chip chip--preparando">Preparando <b t-esc="contadores.preparando"/></span>
-                    <span class="chip chip--pronto">Prontos <b t-esc="contadores.prontos"/></span>
+                <div class="o_boteco_kds__contadores" role="tablist" aria-label="Filtrar pedidos">
+                    <button class="chip chip--todos" t-att-aria-pressed="state.filtro === 'todos'" t-on-click="() => this.filtrar('todos')">
+                        Todos <b t-esc="contadores.fila + contadores.preparando + contadores.prontos"/></button>
+                    <button class="chip chip--fila" t-att-aria-pressed="state.filtro === 'aguardando'" t-on-click="() => this.filtrar('aguardando')">
+                        Na fila <b t-esc="contadores.fila"/></button>
+                    <button class="chip chip--preparando" t-att-aria-pressed="state.filtro === 'preparando'" t-on-click="() => this.filtrar('preparando')">
+                        Preparando <b t-esc="contadores.preparando"/></button>
+                    <button class="chip chip--pronto" t-att-aria-pressed="state.filtro === 'pronto'" t-on-click="() => this.filtrar('pronto')">
+                        Prontos <b t-esc="contadores.prontos"/></button>
+                    <span t-if="state.avancado" class="o_boteco_kds__legenda">Teclado: <kbd>1</kbd>–<kbd>9</kbd> avança · <kbd>0</kbd> desfaz</span>
                 </div>
                 <div class="o_boteco_kds__acoes">
                     <span t-if="!state.conectado" class="chip chip--erro">Sem conexão – tentando de novo…</span>
@@ -30,9 +36,11 @@
 
             <div t-if="!state.carregando and !ticketsVisiveis.length" class="o_boteco_kds__vazio">
                 <t t-if="modo === 'expedicao'">Nada pronto esperando entrega.</t>
+                <t t-elif="state.filtro !== 'todos'">Nenhum pedido neste filtro. <button class="btn btn-link" t-on-click="() => this.filtrar('todos')">Ver todos</button></t>
                 <t t-else="">Nenhum pedido na fila. 🍺</t>
             </div>
 
+            <div t-attf-class="o_boteco_kds__corpo {{ totalizador.length ? 'com-totalizador' : '' }}">
             <aside t-if="totalizador.length" class="o_boteco_kds__totalizador">
                 <h3>Na grelha agora</h3>
                 <div t-foreach="totalizador" t-as="tot" t-key="tot_index" class="totalizador__item">
@@ -44,7 +52,7 @@
             <main class="o_boteco_kds__grade">
                 <t t-foreach="ticketsVisiveis" t-as="ticket" t-key="ticket.id">
                     <article class="o_boteco_kds__cartao" t-att-data-tempo="corTempo(ticket)" t-att-data-estado="ticket.estado"
-                             t-att-data-prioridade="ticket.prioridade ? '1' : null" t-att-title="ticket.prioridade_motivo or null"
+                             t-att-data-prioridade="ticket.prioridade ? '1' : '0'" t-att-title="ticket.prioridade_motivo or null"
                              t-on-click="() => this.tocarCartao(ticket)"
                              t-on-pointerdown="() => this.inicioToque(ticket)"
                              t-on-pointerup="() => this.fimToque()" t-on-pointerleave="() => this.fimToque()">
@@ -84,6 +92,7 @@
                     </article>
                 </t>
             </main>
+            </div>
 
             <div t-if="state.desfazer" class="o_boteco_kds__desfazer">
                 <span><t t-esc="state.desfazer.mesa"/> atualizada.</span>

@@ -28,7 +28,12 @@ body.o_boteco_kds_cheia .o_main_navbar { display: none !important; }
     .btn-lg { min-height: 64px; min-width: 64px; font-size: 18px; font-weight: 700; }
 
     .chip {
-        padding: 10px 14px; border-radius: 999px; font-weight: 600; background: #334155;
+        padding: 10px 14px; border-radius: 999px; font-weight: 600; background: #334155; border: 2px solid transparent;
+        color: $kds-texto; min-height: 48px; transition: transform .1s;
+        &[aria-pressed="true"] { border-color: #f8fafc; box-shadow: 0 0 0 2px rgba(248, 250, 252, .25); }
+        &[aria-pressed="false"] { opacity: .75; }
+        &:active { transform: scale(.96); }
+        &--todos { background: #1e293b; }
         &--fila { background: $kds-cinza; }
         &--preparando { background: $kds-amarelo; color: #111; }
         &--pronto { background: $kds-verde; }
@@ -42,6 +47,20 @@ body.o_boteco_kds_cheia .o_main_navbar { display: none !important; }
     .o_boteco_kds__cancelado { background: #7f1d1d; border: 3px dashed #fecaca; cursor: pointer; }
     .o_boteco_kds__vazio { text-align: center; font-size: 28px; color: #94a3b8; margin-top: 80px; }
 
+    .o_boteco_kds__legenda { font-size: 14px; color: #94a3b8; margin-left: 6px;
+        kbd { background: #f8fafc; color: #0f172a; border-radius: 4px; padding: 0 6px; font-weight: 800; } }
+
+    // Duas zonas em tela larga: os pedidos usam a altura toda e o "Na grelha agora" fica fixo ao lado
+    .o_boteco_kds__corpo { display: block; }
+    @media (min-width: 1200px) {
+        .o_boteco_kds__corpo.com-totalizador {
+            display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "grade lado"; gap: 12px; align-items: start;
+            .o_boteco_kds__grade { grid-area: grade; }
+            .o_boteco_kds__totalizador { grid-area: lado; position: sticky; top: 0; margin: 0;
+                .totalizador__item { display: block; margin: 0; padding: 6px 0; border-bottom: 1px solid #1f2937; } }
+        }
+    }
+
     .o_boteco_kds__grade {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -53,14 +72,17 @@ body.o_boteco_kds_cheia .o_main_navbar { display: none !important; }
         position: relative;
         background: $kds-cartao;
         border-radius: 14px;
-        border-top: 14px solid $kds-verde;
-        padding: 12px;
+        padding: 0 12px 12px;
+        overflow: hidden;
         cursor: pointer;
         min-height: 180px;
         display: flex; flex-direction: column; gap: 8px;
-        &[data-tempo="amarelo"] { border-top-color: $kds-amarelo; }
-        &[data-tempo="vermelho"] { border-top-color: $kds-vermelho; box-shadow: 0 0 0 3px $kds-vermelho; }
-        &[data-tempo="pronto"] { border-top-color: $kds-verde; opacity: 0.85; }
+        // Urgência no cabeçalho do cartão (verde no prazo, amarelo atenção, vermelho atrasado)
+        .cartao__topo { margin: 0 -12px; padding: 10px 12px; background: $kds-verde; color: #fff; }
+        &[data-tempo="amarelo"] .cartao__topo { background: $kds-amarelo; color: #111; }
+        &[data-tempo="vermelho"] .cartao__topo { background: $kds-vermelho; color: #fff; }
+        &[data-tempo="vermelho"] { box-shadow: 0 0 0 2px rgba(220, 38, 38, .55); }
+        &[data-tempo="pronto"] { opacity: 0.85; }
         &[data-estado="preparando"] .cartao__estado { background: $kds-amarelo; color: #111; }
         &[data-estado="pronto"] .cartao__estado { background: $kds-verde; }
         &:active { transform: scale(0.98); }
@@ -101,10 +123,10 @@ body.o_boteco_kds_cheia .o_main_navbar { display: none !important; }
 }
 
 // Prioridade ("Fire"): no topo, borda grossa pulsante e selo — dá para ver de longe
-.o_boteco_kds__cartao[data-prioridade] {
-    outline: 4px solid #f59e0b; outline-offset: -4px; animation: o_boteco_kds_prio 1.6s ease-in-out infinite;
-    &::before { content: "⚡ PRIORIDADE"; display: block; background: #f59e0b; color: #111; font-weight: 800;
+.o_boteco_kds__cartao[data-prioridade="1"] {
+    outline: 3px solid #f59e0b; outline-offset: -3px; // sem piscar: o selo já chama atenção
+    &::before { content: "⚡ PRIORIDADE"; display: block; margin: 0 -12px; background: #f59e0b; color: #111; font-weight: 800;
         text-align: center; padding: 2px 0; letter-spacing: .05em; }
 }
 @keyframes o_boteco_kds_prio { 0%, 100% { outline-color: #f59e0b; } 50% { outline-color: #fde68a; } }
-@media (prefers-reduced-motion: reduce) { .o_boteco_kds__cartao[data-prioridade] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .o_boteco_kds__cartao[data-prioridade="1"] { animation: none; } }

@@ -1,25 +1,31 @@
 .o_boteco_quarentena {
-    &__motivos {
-        background: #fef2f2;
-        border-left: 4px solid #dc2626;
-        padding: 8px 8px 8px 28px;
-        font-weight: 600;
+    display: grid; gap: 14px;
+    &__diagnostico {
+        display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
+        background: #fef2f2; color: #7f1d1d; border: 1px solid #fecaca;
+        > .fa { font-size: 1.6rem; color: #dc2626; margin-top: 2px; }
+        ul { padding-left: 18px; margin-top: 4px; font-weight: 600; }
     }
+    &__passo { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px;
+        h5 { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 10px; } }
+    &__n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+        background: #111827; color: #fff; font-size: .85rem; }
     &__stepper {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        .btn { min-width: 56px; min-height: 48px; }
+        display: flex; align-items: center; gap: 16px;
+        .btn { min-width: 64px; min-height: 56px; font-size: 1.5rem; }
     }
+    &__valor { font-size: 2.2rem; font-weight: 800; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+    &__atalhos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+        .btn { min-width: 52px; min-height: 48px; font-weight: 700; font-size: 1.1rem; } }
     &__linha {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 0;
-        border-bottom: 1px solid #e5e7eb;
-        .btn { min-width: 44px; min-height: 44px; }
+        display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px solid #f1f5f9; border-radius: 8px;
+        &:last-child { border-bottom: 0; }
+        &[data-mudou="1"] { background: #fffbeb; }
+        .btn { min-width: 48px; min-height: 48px; font-size: 1.2rem; }
     }
+    &__qtd { font-size: 1.4rem; font-weight: 800; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
 }
+.o_boteco_quarentena__acoes .btn-lg { min-height: 56px; }
 
 // Botão "Pendências" (auditoria, risco 3): pulsa quando algo espera há mais de 30 s
 .o_boteco_btn_pendencias { min-height: 48px; font-weight: 700; }

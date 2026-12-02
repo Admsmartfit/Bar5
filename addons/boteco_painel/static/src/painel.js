@@ -67,6 +67,23 @@ export class PainelDono extends Component {
                  texto: `${seta} ${Math.abs(v).toLocaleString("pt-BR")}% vs. semana passada` };
     }
 
+    /** Minigráfico de linha em SVG puro (sem biblioteca): caminho da linha e da área, numa caixa 100 x 32. */
+    sparkline(valores) {
+        const v = valores || [];
+        if (v.length < 2) {
+            return { linha: "", area: "", ultimo: null };
+        }
+        const max = Math.max(...v, 1);
+        const pontos = v.map((y, i) => [((i * 100) / (v.length - 1)).toFixed(1), (30 - (y * 28) / max).toFixed(1)]);
+        const linha = "M" + pontos.map((p) => p.join(",")).join(" L");
+        return { linha, area: `${linha} L100,32 L0,32 Z`, ultimo: pontos[pontos.length - 1] };
+    }
+
+    /** Cores fixas por canal (legenda e barra empilhada). */
+    corCanal(i) {
+        return ["var(--bt-ui-info)", "var(--bt-ui-bom)", "var(--bt-ui-atencao)", "var(--bt-ui-conta)"][i % 4];
+    }
+
     pctRanking(item, lista) {
         const maior = Math.max(...lista.map((i) => i.quantidade || 0), 1);
         return Math.round(((item.quantidade || 0) * 100) / maior);

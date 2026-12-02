@@ -96,18 +96,6 @@
                     </ol>
                 </t>
             </main>
-            <style>
-                .bt-ajuda { max-width: 820px; margin: 0 auto; padding: 16px; line-height: 1.5; }
-                .bt-ajuda__perfis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-                .bt-ajuda__perfis a { padding: 10px 14px; border-radius: 999px; background: var(--bt-superficie-2); color: var(--bt-texto); text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
-                .bt-ajuda__perfis a.ativo { background: var(--bt-primaria); color: var(--bt-primaria-texto); font-weight: 700; }
-                .bt-passos { counter-reset: passo; list-style: none; padding: 0; display: grid; gap: 12px; }
-                .bt-passos li { counter-increment: passo; background: var(--bt-superficie); border-radius: 14px; padding: 16px 16px 16px 64px; position: relative; border: 1px solid var(--bt-borda); }
-                .bt-passos li::before { content: counter(passo); position: absolute; left: 16px; top: 12px; width: 36px; height: 36px; border-radius: 50%; background: var(--bt-primaria); color: var(--bt-primaria-texto); display: grid; place-items: center; font-weight: 800; }
-                dt { font-weight: 700; margin-top: 12px; }
-                dd { margin: 4px 0 0 0; color: var(--bt-texto-suave); }
-                @media print { .bt-topo, .bt-ajuda__perfis { display: none; } }
-            </style>
         </t>
     </template>
 </odoo>

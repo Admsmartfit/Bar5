@@ -40,6 +40,7 @@ export class KdsTela extends Component {
         this.titulo = this.props.action?.name || _t("Produção");
         this.state = useState({
             tickets: [],
+            filtro: "todos", // chips do topo: todos | aguardando | preparando | pronto
             cancelamentos: [],
             impressorasParadas: [],
             esperandoImpressao: 0,
@@ -226,11 +227,16 @@ export class KdsTela extends Component {
         const estados = this.modo === "expedicao" ? ["pronto"] : ["aguardando", "preparando", "pronto"];
         return this.state.tickets
             .filter((t) => t.tipo === "novo" && estados.includes(t.estado) && this.pertenceAoSetor(t))
+            .filter((t) => this.state.filtro === "todos" || t.estado === this.state.filtro)
             .sort(
                 (a, b) =>
                     (b.prioridade ? 1 : 0) - (a.prioridade ? 1 : 0) ||
                     (this.criadoLocal.get(a.id) || 0) - (this.criadoLocal.get(b.id) || 0)
             );
+    }
+
+    filtrar(estado) {
+        this.state.filtro = this.state.filtro === estado ? "todos" : estado;
     }
 
     get contadores() {

@@ -13,8 +13,8 @@
         </xpath>
         <xpath expr="//t[@t-as='table']/div/div[hasclass('info')]" position="after">
             <button t-if="table.boteco_chamou_garcom" type="button"
-                    class="btn btn-sm btn-light o_boteco_atender position-absolute top-0 start-0 m-1 z-3"
-                    t-on-click="(ev) => this.botecoAtender(table, ev)">Atendido</button>
+                    class="btn btn-sm o_boteco_atender position-absolute z-3"
+                    t-on-click="(ev) => this.botecoAtender(table, ev)"><i class="fa fa-check"/> Atendido</button>
         </xpath>
     </t>
 </templates>
