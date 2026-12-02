@@ -2,96 +2,146 @@
 <templates xml:space="preserve">
     <t t-name="boteco_painel.PainelDono">
         <div class="o_boteco_painel">
+            <!-- Topo fixo: a noite, quando atualizou e o botão de atualizar -->
             <header class="pn__topo">
-                <h1>Noite de <t t-esc="state.d?.dia or '...'"/></h1>
-                <span class="pn__atualizado">Atualiza sozinho a cada 30 s</span>
+                <div>
+                    <div class="pn__sobretitulo">Painel do dono</div>
+                    <h1>Noite de <t t-esc="state.d?.dia or '...'"/></h1>
+                </div>
+                <div class="pn__topo-acoes">
+                    <span class="pn__ao-vivo" t-att-data-erro="state.erro ? '1' : '0'">
+                        <i class="pn__ponto"/> <t t-esc="state.erro ? 'Sem conexão' : 'Ao vivo · ' + atualizadoHa"/>
+                    </span>
+                    <button class="btn btn-sm btn-outline-secondary" t-att-disabled="state.carregando" t-on-click="atualizar"
+                            title="Atualizar agora"><i t-attf-class="fa fa-refresh {{ state.carregando ? 'fa-spin' : '' }}"/></button>
+                </div>
             </header>
+
             <div t-if="state.erro" class="alert alert-warning" t-esc="state.erro"/>
+
+            <!-- Esqueleto enquanto carrega a primeira vez -->
+            <div t-if="!state.d and !state.erro" class="pn__kpis">
+                <div t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i" class="pn__kpi pn__kpi--esqueleto"/>
+            </div>
+
             <t t-if="state.d">
                 <t t-set="d" t-value="state.d"/>
-                <section class="pn__cartoes">
-                    <div class="pn__cartao pn__cartao--destaque">
-                        <div class="pn__rotulo">Faturamento da noite</div>
-                        <div class="pn__valor" t-esc="reais(d.noite.faturamento)"/>
-                        <div class="pn__sub" t-esc="variacao(d.variacao_faturamento)"/>
-                        <div class="pn__sub">Pago: <t t-esc="reais(d.noite.faturamento_pago)"/> · <t t-esc="d.noite.contas_abertas"/> conta(s) aberta(s)</div>
+
+                <!-- Alertas primeiro: é o que pede ação -->
+                <section t-if="d.alertas and d.alertas.length" class="pn__alertas">
+                    <div t-foreach="state.todosAlertas ? d.alertas : d.alertas.slice(0, 2)" t-as="a" t-key="a_index" class="pn__alerta">
+                        <i class="fa fa-exclamation-triangle"/> <span t-esc="a"/>
                     </div>
-                    <div class="pn__cartao">
-                        <div class="pn__rotulo">Clientes</div>
-                        <div class="pn__valor" t-esc="d.noite.clientes"/>
-                        <div class="pn__sub" t-esc="variacao(d.variacao_clientes)"/>
+                    <button t-if="d.alertas.length &gt; 2" class="btn btn-link btn-sm p-0 text-start"
+                            t-on-click="() => this.state.todosAlertas = !this.state.todosAlertas">
+                        <t t-esc="state.todosAlertas ? 'Mostrar menos' : 'Ver mais ' + (d.alertas.length - 2) + ' aviso(s)'"/>
+                    </button>
+                </section>
+
+                <!-- Indicadores da noite -->
+                <section class="pn__kpis">
+                    <div class="pn__kpi pn__kpi--principal">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-money"/> Faturamento da noite</div>
+                        <div class="pn__kpi-valor" t-esc="reais(d.noite.faturamento)"/>
+                        <span t-if="tendencia(d.variacao_faturamento)" t-attf-class="pn__chip pn__chip--{{ tendencia(d.variacao_faturamento).cor }}"
+                              t-esc="tendencia(d.variacao_faturamento).texto"/>
+                        <div class="pn__kpi-sub">Pago <t t-esc="reais(d.noite.faturamento_pago)"/> · <t t-esc="d.noite.contas_abertas"/> conta(s) aberta(s)</div>
                     </div>
-                    <div class="pn__cartao">
-                        <div class="pn__rotulo">Ticket médio</div>
-                        <div class="pn__valor" t-esc="reais(d.noite.ticket_medio)"/>
+                    <div class="pn__kpi">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-users"/> Clientes</div>
+                        <div class="pn__kpi-valor" t-esc="d.noite.clientes"/>
+                        <span t-if="tendencia(d.variacao_clientes)" t-attf-class="pn__chip pn__chip--{{ tendencia(d.variacao_clientes).cor }}"
+                              t-esc="tendencia(d.variacao_clientes).texto"/>
                     </div>
-                    <div class="pn__cartao" t-att-data-alerta="d.cmv_pct &gt; 35 ? '1' : '0'">
-                        <div class="pn__rotulo">CMV da noite</div>
-                        <div class="pn__valor"><t t-esc="d.cmv_pct"/>%</div>
+                    <div class="pn__kpi">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-ticket"/> Ticket médio</div>
+                        <div class="pn__kpi-valor" t-esc="reais(d.noite.ticket_medio)"/>
+                        <div class="pn__kpi-sub">por cliente</div>
                     </div>
-                    <div class="pn__cartao" t-att-data-alerta="d.tempo_medio_entrega &gt; 30 ? '1' : '0'">
-                        <div class="pn__rotulo">Tempo médio de preparo</div>
-                        <div class="pn__valor"><t t-esc="d.tempo_medio_entrega"/> min</div>
-                        <div class="pn__sub"><t t-esc="d.pedidos_atrasados"/> pedido(s) acima de 30 min agora</div>
+                    <div class="pn__kpi" t-att-data-estado="d.cmv_pct &gt; 35 ? 'ruim' : (d.cmv_pct &gt; 30 ? 'atencao' : 'bom')">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-pie-chart"/> CMV da noite</div>
+                        <div class="pn__kpi-valor"><t t-esc="d.cmv_pct"/>%</div>
+                        <div class="pn__kpi-sub">ideal até 30%</div>
                     </div>
-                    <div class="pn__cartao" t-att-data-alerta="d.cancelamentos.quantidade &gt; 5 ? '1' : '0'">
-                        <div class="pn__rotulo">Cancelamentos</div>
-                        <div class="pn__valor" t-esc="d.cancelamentos.quantidade"/>
-                        <div class="pn__sub"><t t-esc="reais(d.cancelamentos.valor)"/> · descontos e cortesias <t t-esc="reais(d.descontos_cortesias)"/></div>
+                    <div class="pn__kpi" t-att-data-estado="d.tempo_medio_entrega &gt; 30 ? 'ruim' : 'bom'">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-clock-o"/> Tempo de preparo</div>
+                        <div class="pn__kpi-valor"><t t-esc="d.tempo_medio_entrega"/> min</div>
+                        <div class="pn__kpi-sub"><t t-esc="d.pedidos_atrasados"/> pedido(s) acima de 30 min</div>
+                    </div>
+                    <div class="pn__kpi" t-att-data-estado="d.cancelamentos.quantidade &gt; 5 ? 'ruim' : 'bom'">
+                        <div class="pn__kpi-rotulo"><i class="fa fa-ban"/> Cancelamentos</div>
+                        <div class="pn__kpi-valor" t-esc="d.cancelamentos.quantidade"/>
+                        <div class="pn__kpi-sub"><t t-esc="reais(d.cancelamentos.valor)"/> · cortesias <t t-esc="reais(d.descontos_cortesias)"/></div>
                     </div>
                 </section>
 
-                <section class="pn__bloco">
-                    <h2>Metas do plano</h2>
-                    <div t-foreach="d.metas" t-as="m" t-key="m.nome" class="pn__meta">
-                        <div class="pn__meta-topo"><span t-esc="m.nome"/><b><t t-esc="m.valor"/> / <t t-esc="m.meta"/> <t t-esc="m.unidade"/></b></div>
-                        <div class="pn__barra"><div t-att-style="'width:' + pctMeta(m) + '%'" t-att-data-ok="pctMeta(m) &gt;= 100 ? '1' : '0'"/></div>
-                    </div>
-                </section>
+                <!-- Duas colunas no computador, uma no celular -->
+                <div class="pn__grade">
+                    <div class="pn__col pn__col_esq">
+                        <section class="pn__bloco">
+                            <h2><i class="fa fa-trophy"/> Mais vendidos hoje</h2>
+                            <div t-if="!d.mais_vendidos.length" class="pn__vazio">Nenhuma venda ainda. Os itens aparecem aqui conforme os pedidos saem.</div>
+                            <div t-foreach="d.mais_vendidos" t-as="i" t-key="i_index" class="pn__linha-barra">
+                                <div class="pn__linha-topo">
+                                    <span><b class="pn__pos" t-esc="i_index + 1"/> <t t-esc="i.nome"/></span>
+                                    <span class="pn__num"><b t-esc="i.quantidade"/> · <t t-esc="reais(i.valor)"/></span>
+                                </div>
+                                <div class="pn__barra pn__barra--fina"><div t-attf-style="width: {{ pctRanking(i, d.mais_vendidos) }}%"/></div>
+                            </div>
+                        </section>
 
-                <section t-if="d.oportunidades_compra and d.oportunidades_compra.length" class="pn__bloco">
-                    <h2>Oportunidades de compra</h2>
-                    <ul class="pn__ranking">
-                        <li t-foreach="d.oportunidades_compra" t-as="o" t-key="o_index">
-                            <span>
-                                <b t-esc="o.insumo"/> a <t t-esc="reais(o.preco)"/>
-                                <small class="text-muted"> (−<t t-esc="o.queda_pct"/>% vs. média <t t-esc="reais(o.media)"/>
-                                    <t t-if="o.fornecedor"> · <t t-esc="o.fornecedor"/></t>)</small>
-                                <div t-foreach="o.receitas" t-as="r" t-key="r_index" class="small">
+                        <section class="pn__bloco">
+                            <h2><i class="fa fa-flag-checkered"/> Metas do plano</h2>
+                            <div t-foreach="d.metas" t-as="m" t-key="m.nome" class="pn__linha-barra">
+                                <div class="pn__linha-topo">
+                                    <span t-esc="m.nome"/>
+                                    <span class="pn__num"><b t-esc="m.valor"/> / <t t-esc="m.meta"/> <t t-esc="m.unidade"/>
+                                        <small class="text-muted ms-1"><t t-esc="pctMeta(m)"/>%</small></span>
+                                </div>
+                                <div class="pn__barra"><div t-att-style="'width:' + pctMeta(m) + '%'" t-att-data-ok="pctMeta(m) &gt;= 100 ? '1' : '0'"/></div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="pn__col pn__col_dir">
+                        <section class="pn__bloco">
+                            <h2><i class="fa fa-bolt"/> Atalhos</h2>
+                            <div class="pn__atalhos">
+                                <button class="pn__atalho" t-on-click="() => this.abrir('boteco_painel.action_fechamento_dia')">
+                                    <i class="fa fa-calendar-check-o"/><span>Fechamento do dia</span></button>
+                                <button class="pn__atalho" t-on-click="() => this.abrir('boteco_painel.action_dre')">
+                                    <i class="fa fa-line-chart"/><span>DRE do mês</span></button>
+                                <button class="pn__atalho" t-att-data-alerta="d.receber_vencido.quantidade ? '1' : '0'"
+                                        t-on-click="() => this.abrir('account.action_move_out_invoice_type')">
+                                    <i class="fa fa-arrow-down"/><span>A receber vencido</span>
+                                    <b t-esc="reais(d.receber_vencido.valor)"/></button>
+                                <button class="pn__atalho" t-att-data-alerta="d.pagar_vencido.quantidade ? '1' : '0'"
+                                        t-on-click="() => this.abrir('account.action_move_in_invoice_type')">
+                                    <i class="fa fa-arrow-up"/><span>A pagar vencido</span>
+                                    <b t-esc="reais(d.pagar_vencido.valor)"/></button>
+                            </div>
+                        </section>
+
+                        <section t-if="d.oportunidades_compra and d.oportunidades_compra.length" class="pn__bloco">
+                            <h2><i class="fa fa-tags"/> Oportunidades de compra
+                                <span class="pn__contador" t-esc="d.oportunidades_compra.length"/></h2>
+                            <div t-foreach="d.oportunidades_compra" t-as="o" t-key="o_index" class="pn__oport">
+                                <div class="pn__oport-topo">
+                                    <b t-esc="o.insumo"/>
+                                    <span class="pn__chip pn__chip--bom">−<t t-esc="o.queda_pct"/>%</span>
+                                </div>
+                                <div class="pn__oport-preco">
+                                    <b t-esc="reais(o.preco)"/> <s class="text-muted" t-esc="reais(o.media)"/>
+                                    <span t-if="o.fornecedor" class="text-muted"> · <t t-esc="o.fornecedor"/></span>
+                                </div>
+                                <div t-foreach="o.receitas" t-as="r" t-key="r_index" class="pn__kpi-sub">
                                     Economiza <b t-esc="reais(r.economia_receita)"/> por receita de <t t-esc="r.produto"/>
                                 </div>
-                                <div t-if="o.freezer_livre_litros !== null" class="small text-muted">
-                                    <t t-esc="o.freezer_livre_litros"/> L livres no freezer
-                                </div>
-                            </span>
-                        </li>
-                    </ul>
-                </section>
-
-                <section class="pn__bloco">
-                    <h2>Mais vendidos hoje</h2>
-                    <div t-if="!d.mais_vendidos.length" class="text-muted">Nenhuma venda ainda.</div>
-                    <ol class="pn__ranking">
-                        <li t-foreach="d.mais_vendidos" t-as="i" t-key="i_index">
-                            <span t-esc="i.nome"/><span><b t-esc="i.quantidade"/> · <t t-esc="reais(i.valor)"/></span>
-                        </li>
-                    </ol>
-                </section>
-
-                <section class="pn__bloco">
-                    <h2>Contas</h2>
-                    <div class="pn__contas">
-                        <button class="btn btn-light btn-lg" t-on-click="() => this.abrir('account.action_move_out_invoice_type')">
-                            A receber vencido: <b t-esc="reais(d.receber_vencido.valor)"/> (<t t-esc="d.receber_vencido.quantidade"/>)
-                        </button>
-                        <button class="btn btn-light btn-lg" t-on-click="() => this.abrir('account.action_move_in_invoice_type')">
-                            A pagar vencido: <b t-esc="reais(d.pagar_vencido.valor)"/> (<t t-esc="d.pagar_vencido.quantidade"/>)
-                        </button>
-                        <button class="btn btn-primary btn-lg" t-on-click="() => this.abrir('boteco_painel.action_fechamento_dia')">Fechamento do dia</button>
-                        <button class="btn btn-primary btn-lg" t-on-click="() => this.abrir('boteco_painel.action_dre')">DRE do mês</button>
+                                <div t-if="o.freezer_livre_litros !== null" class="pn__kpi-sub"><t t-esc="o.freezer_livre_litros"/> L livres no freezer</div>
+                            </div>
+                        </section>
                     </div>
-                    <div t-foreach="d.alertas" t-as="a" t-key="a_index" class="alert alert-warning mt-2" t-esc="a"/>
-                </section>
+                </div>
             </t>
         </div>
     </t>

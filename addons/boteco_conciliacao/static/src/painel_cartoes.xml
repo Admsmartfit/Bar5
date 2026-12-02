@@ -2,19 +2,19 @@
 <templates xml:space="preserve">
     <!-- Painel do dono: card "Cartões e Pix" (Etapa 28) -->
     <t t-name="boteco_conciliacao.PainelDono" t-inherit="boteco_painel.PainelDono" t-inherit-mode="extension">
-        <xpath expr="//section[hasclass('pn__bloco')][last()]" position="after">
+        <xpath expr="//div[hasclass('pn__col_dir')]" position="inside">
             <section t-if="d.cartoes" class="pn__bloco">
-                <h2>Cartões e Pix</h2>
+                <h2><i class="fa fa-credit-card"/> Cartões e Pix</h2>
                 <div class="pn__contas">
-                    <button class="btn btn-light btn-lg" t-on-click="() => this.abrir('boteco_conciliacao.action_boteco_recebiveis')">
+                    <button class="btn btn-light" t-on-click="() => this.abrir('boteco_conciliacao.action_boteco_recebiveis')">
                         A receber em 30 dias: <b t-esc="reais(d.cartoes.a_receber_30)"/>
                     </button>
-                    <button class="btn btn-lg" t-att-class="d.cartoes.diferencas_semana.quantidade ? 'btn-warning' : 'btn-light'"
+                    <button class="btn" t-att-class="d.cartoes.diferencas_semana.quantidade ? 'btn-warning' : 'btn-light'"
                             t-on-click="() => this.abrir('boteco_conciliacao.action_boteco_conferir')">
                         Diferenças na semana: <b t-esc="d.cartoes.diferencas_semana.quantidade"/>
                         (<t t-esc="reais(d.cartoes.diferencas_semana.valor)"/>)
                     </button>
-                    <button t-if="d.cartoes.conferir" class="btn btn-warning btn-lg"
+                    <button t-if="d.cartoes.conferir" class="btn btn-warning"
                             t-on-click="() => this.abrir('boteco_conciliacao.action_boteco_conferir_extrato')">
                         Para conferir no extrato: <b t-esc="d.cartoes.conferir"/>
                     </button>

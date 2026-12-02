@@ -10,7 +10,7 @@ $kds-cinza: #64748b;
 body.o_boteco_kds_cheia .o_main_navbar { display: none !important; }
 
 .o_boteco_kds {
-    min-height: 100%;
+    height: 100%; overflow-y: auto; // rola sozinha: a ação do Odoo tem altura fixa
     background: $kds-fundo;
     color: $kds-texto;
     font-size: 18px;

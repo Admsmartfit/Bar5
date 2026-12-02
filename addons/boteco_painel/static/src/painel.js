@@ -13,11 +13,18 @@ export class PainelDono extends Component {
 
     setup() {
         this.action = useService("action");
-        this.state = useState({ d: null, erro: null, carregando: true });
+        this.state = useState({ d: null, erro: null, carregando: true, em: null, agora: Date.now(), todosAlertas: false });
         onWillStart(() => this.carregar());
         let timer = null;
-        onMounted(() => (timer = setInterval(() => this.carregar(), ATUALIZAR_MS)));
-        onWillUnmount(() => clearInterval(timer));
+        let relogio = null;
+        onMounted(() => {
+            timer = setInterval(() => this.carregar(), ATUALIZAR_MS);
+            relogio = setInterval(() => (this.state.agora = Date.now()), 5000); // "há 10 s"
+        });
+        onWillUnmount(() => {
+            clearInterval(timer);
+            clearInterval(relogio);
+        });
     }
 
     async carregar() {
@@ -28,12 +35,41 @@ export class PainelDono extends Component {
             } else {
                 this.state.d = dados;
                 this.state.erro = null;
+                this.state.em = Date.now();
             }
         } catch {
             this.state.erro = "Sem conexão com o servidor – tentando de novo.";
         } finally {
             this.state.carregando = false;
         }
+    }
+
+    async atualizar() {
+        this.state.carregando = true;
+        await this.carregar();
+    }
+
+    get atualizadoHa() {
+        if (!this.state.em) {
+            return "carregando…";
+        }
+        const s = Math.max(0, Math.round((this.state.agora - this.state.em) / 1000));
+        return s < 10 ? "agora" : s < 60 ? `há ${s} s` : `há ${Math.round(s / 60)} min`;
+    }
+
+    /** Variação vs. semana passada como chip colorido (verde subiu, vermelho caiu). */
+    tendencia(v) {
+        if (v === null || v === undefined) {
+            return null;
+        }
+        const seta = v > 0 ? "▲" : v < 0 ? "▼" : "=";
+        return { cor: v > 0 ? "bom" : v < 0 ? "ruim" : "neutro",
+                 texto: `${seta} ${Math.abs(v).toLocaleString("pt-BR")}% vs. semana passada` };
+    }
+
+    pctRanking(item, lista) {
+        const maior = Math.max(...lista.map((i) => i.quantidade || 0), 1);
+        return Math.round(((item.quantidade || 0) * 100) / maior);
     }
 
     reais(valor) {

@@ -1,6 +1,6 @@
 // Tablet da cozinha: alvos de 64 px, texto grande, alto contraste.
 .o_boteco_producao {
-    min-height: 100%; padding: 14px; background: #f8fafc; font-size: 18px;
+    height: 100%; overflow-y: auto; padding: 14px; background: #f8fafc; font-size: 18px;
     h1 { font-size: 28px; font-weight: 800; margin: 0; }
     h2 { font-size: 20px; font-weight: 700; margin-top: 12px; }
     .btn-lg { min-height: 64px; min-width: 64px; font-weight: 700; }
