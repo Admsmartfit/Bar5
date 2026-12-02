@@ -9,3 +9,4 @@ __pycache__/
 *.log
 oca/*
 !oca/README.md
+impressora_virtual/
