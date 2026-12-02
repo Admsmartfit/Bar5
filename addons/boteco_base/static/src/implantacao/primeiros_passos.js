@@ -279,6 +279,26 @@ export class PrimeirosPassos extends Component {
         }
     }
 
+    /** "Salvar e continuar" das etapas 3 a 5: grava o que foi digitado e não foi salvo (antes só avançava). */
+    async continuarEtapa() {
+        const n = this.state.telaAssistente;
+        if (n === 4) {
+            for (const s of this.state.w.setores) {
+                const ip = (this.state.ips[s.id] || "").trim();
+                if (ip && ip !== (s.ip || "")) {
+                    await this.salvarImpressora(s);
+                }
+            }
+        }
+        if (n === 5 && this.state.equipe.some((p) => (p.nome || "").trim())) {
+            await this.salvarEquipe();
+            if (this.state.msg.equipe) {
+                return; // erro em alguma linha: fica na tela para corrigir
+            }
+        }
+        this.concluiuEtapa();
+    }
+
     // Etapa 5 -------------------------------------------------------------
     adicionarPessoa() {
         this.state.equipe.push({ nome: "", perfil: "garcom", pin: "" });

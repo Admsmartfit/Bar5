@@ -200,7 +200,7 @@
                     <button t-if="n &lt;= 5" class="btn btn-link btn-lg text-muted" t-on-click="pular">Pular por enquanto</button>
                     <button t-if="n === 1" class="btn btn-primary btn-lg" t-att-disabled="state.ocupado" t-on-click="salvarIdentidade">Salvar e continuar</button>
                     <button t-elif="n === 2" class="btn btn-primary btn-lg" t-att-disabled="state.ocupado" t-on-click="salvarOperacao">Salvar e continuar</button>
-                    <button t-elif="n &gt;= 3 and n &lt;= 5" class="btn btn-primary btn-lg" t-on-click="concluiuEtapa">Continuar</button>
+                    <button t-elif="n &gt;= 3 and n &lt;= 5" class="btn btn-primary btn-lg" t-att-disabled="state.ocupado" t-on-click="continuarEtapa">Salvar e continuar</button>
                     <button t-else="" class="btn btn-success btn-lg" t-att-disabled="state.ocupado" t-on-click="concluirAssistente">Ver minha lista</button>
                 </div>
             </div>
