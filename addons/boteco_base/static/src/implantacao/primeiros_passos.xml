@@ -38,6 +38,15 @@
                         </label>
                         <label>Nome do boteco (fantasia)<input class="form-control" t-model="state.emp.nome" placeholder="ex.: Bar do Zé"/></label>
                         <label>Razão social<input class="form-control" t-model="state.emp.razao_social"/></label>
+                        <div class="o_bt_pp__logo_linha">
+                            <img t-if="state.emp.logo" t-att-src="state.emp.logo" class="o_bt_pp__logo" alt="Logo"/>
+                            <img t-elif="w.empresa.tem_logo" src="/web/binary/company_logo" class="o_bt_pp__logo" alt="Logo atual"/>
+                            <div t-else="" class="o_bt_pp__logo_vazio">sem logo</div>
+                            <label class="flex-grow-1">Logo (sai no cupom e no cardápio)
+                                <input type="file" class="form-control" accept="image/*" t-on-change="escolherLogo"/>
+                                <small class="text-muted fw-normal">PNG ou JPG; fundo branco ou transparente fica melhor.</small>
+                            </label>
+                        </div>
                         <div class="o_bt_pp__duas">
                             <label>CEP
                                 <div class="d-flex gap-2">
@@ -59,18 +68,11 @@
                                 </div>
                             </label>
                         </div>
-                        <div class="o_bt_pp__duas">
-                            <label>Fuso horário (fechamento de caixa e ponto)
+                        <label>Fuso horário (fechamento de caixa e ponto)
                                 <select class="form-select" t-model="state.emp.fuso">
                                     <option t-foreach="w.fusos" t-as="f" t-key="f[0]" t-att-value="f[0]" t-esc="f[1]"/>
                                 </select>
                             </label>
-                            <label>Logo (cupom e cardápio)
-                                <input type="file" class="form-control" accept="image/*" t-on-change="escolherLogo"/>
-                                <small t-if="!state.emp.logo and w.empresa.tem_logo" class="text-muted fw-normal">Já tem logo; escolha outra só para trocar.</small>
-                            </label>
-                        </div>
-                        <img t-if="state.emp.logo" t-att-src="state.emp.logo" class="o_bt_pp__logo" alt="Logo"/>
                     </div>
                 </t>
 
@@ -191,8 +193,16 @@
 
                 <!-- Fim -->
                 <t t-else="">
-                    <h1>Pronto! 🎉</h1>
-                    <p class="o_bt_pp__dica">O básico está feito. O que faltar aparece na lista e na caixa amarela lá em cima, no seu ritmo.</p>
+                    <h1 t-if="d.faltam === 0">Pronto! 🎉</h1>
+                    <h1 t-else="">Quase lá: falta <t t-esc="d.faltam"/></h1>
+                    <p class="o_bt_pp__dica">Isto é o que o sistema encontrou gravado agora:</p>
+                    <ul class="list-unstyled o_bt_pp__resumo_fim">
+                        <li t-foreach="passos.filter((p) => p.obrigatorio)" t-as="p" t-key="p.codigo">
+                            <i t-attf-class="fa {{ icone(p) }} me-1"/>
+                            <span t-attf-class="{{ p.situacao === 'feito' ? '' : 'fw-bold' }}" t-esc="p.titulo"/>
+                            <small t-if="p.situacao !== 'feito'" class="text-muted"> — falta</small>
+                        </li>
+                    </ul>
                 </t>
 
                 <div t-if="w" class="o_bt_pp__acoes">

@@ -100,6 +100,8 @@ class BotecoImplantacao(models.AbstractModel):
         company = self.env.company.sudo()
         if not (dados.get("nome") or "").strip():
             raise UserError(_("Digite o nome do boteco."))
+        if not (dados.get("cidade") or "").strip():
+            raise UserError(_("Preencha a cidade (digite o CNPJ ou o CEP que ela vem sozinha)."))
         estado = self.env["res.country.state"].search(
             [("code", "=", (dados.get("uf") or "").upper()), ("country_id.code", "=", "BR")], limit=1)
         vals = {

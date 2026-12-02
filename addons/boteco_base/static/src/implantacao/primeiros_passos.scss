@@ -128,3 +128,11 @@
         &.feito { color: #6b7280; text-decoration: line-through; }
     }
 }
+
+.o_bt_pp--balao {
+    .o_bt_pp__logo_linha { display: flex; gap: 12px; align-items: center; }
+    .o_bt_pp__logo { max-height: 64px; max-width: 110px; object-fit: contain; }
+    .o_bt_pp__logo_vazio { width: 90px; height: 64px; display: grid; place-items: center; border: 2px dashed rgba(127,127,127,.4);
+        border-radius: 8px; color: #9ca3af; font-size: .75rem; flex: 0 0 auto; }
+    .o_bt_pp__resumo_fim li { padding: 3px 0; }
+}

@@ -57,6 +57,10 @@ export class PrimeirosPassos extends Component {
                 ? w.operacao.ambientes.map((a) => ({ ...a, lugares: 4, existente: true }))
                 : [{ nome: "Salão", mesas: 10, lugares: 4 }],
         };
+        // CNPJ já gravado e endereço vazio: completa sozinho (o usuário não precisa apagar e digitar de novo)
+        if ((this.state.emp.cnpj || "").replace(/\D/g, "").length === 14 && !this.state.emp.rua && !this.state.emp.cidade) {
+            this.buscarCnpj();
+        }
         this.state.equipe = [
             { nome: "", perfil: "gerente", pin: "" },
             { nome: "", perfil: "garcom", pin: "" },
@@ -147,6 +151,9 @@ export class PrimeirosPassos extends Component {
 
     irTela(n) {
         this.state.telaAssistente = n;
+        if (n === 6) {
+            this.rodar(async () => (this.state.dados = await this.orm.call("boteco.implantacao", "estado", [])));
+        }
         if (n === 3) {
             this.rodar(async () => this.aplicarAssistente(await this.orm.call("boteco.implantacao", "preparar_cardapio", [])));
         }
