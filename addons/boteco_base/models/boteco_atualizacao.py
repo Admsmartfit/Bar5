@@ -117,7 +117,7 @@ class BotecoAtualizacao(models.TransientModel):
         os.replace(temporario, destino)  # o agente nunca vê o pedido pela metade
 
     def _reabrir(self):
-        return {"type": "ir.actions.act_window", "res_model": self._name, "view_mode": "form", "target": "current",
+        return {"type": "ir.actions.act_window", "res_model": self._name, "view_mode": "form", "target": "main",
                 "name": _("Atualizar sistema")}
 
     def action_verificar(self):
@@ -128,8 +128,7 @@ class BotecoAtualizacao(models.TransientModel):
         self.ensure_one()
         if not self.env.user.has_group("boteco_base.group_dono"):
             raise UserError(_("Só o dono pode atualizar o sistema."))
-        if not self.confirmo:
-            raise UserError(_("Marque 'Entendi: o sistema fica fora do ar por alguns minutos' para continuar."))
+        # A confirmação é a janela do botão ("O sistema vai sair do ar... Continuar?")
         if self.contas_abertas:
             raise UserError(_(
                 "Há %s caixa(s) aberto(s). Feche os caixas antes de atualizar: durante a atualização o "

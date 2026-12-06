@@ -42,7 +42,6 @@
                         </group>
                         <group string="Atualizar" invisible="estado not in ('disponivel', 'falhou', 'em_dia')">
                             <field name="atualizar_imagem"/>
-                            <field name="confirmo"/>
                         </group>
                     </group>
                     <group string="O que vem na atualização" invisible="not novidades">

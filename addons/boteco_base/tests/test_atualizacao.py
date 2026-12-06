@@ -44,9 +44,7 @@ class TestAtualizacao(BotecoCase):
         self.assertEqual(tela.quantidade, 2)
         self.assertIn("Instagram 8h e 14h", tela.novidades)
         self.assertTrue(tela.versao_atual.startswith("abc1234"))
-        with self.assertRaises(UserError):  # sem marcar "Entendi"
-            tela.action_atualizar()
-        tela.write({"confirmo": True, "atualizar_imagem": True})
+        tela.write({"atualizar_imagem": True})  # a confirmação é a janela do botão
         tela.action_atualizar()
         with open(os.path.join(self.pasta, "pedido.txt"), encoding="utf-8") as arquivo:
             self.assertEqual(arquivo.read().splitlines(), ["atualizar", "1", "dono_teste_atualizacao"])
