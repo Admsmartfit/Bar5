@@ -26,6 +26,48 @@ export function palavras(texto) {
         .filter((p) => p && !PALAVRAS_VAZIAS.has(p));
 }
 
+/**
+ * Glossário do dia a dia de bar: a palavra que a equipe usa -> palavras que aparecem nos artigos.
+ * Ex.: "sangria" acha "Fechar caixa"; "furo no caixa" acha "Auditoria" e "Fechamento".
+ */
+export const GLOSSARIO_BAR = {
+    sangria: ["caixa", "retirada", "fechar", "fechamento"],
+    suprimento: ["caixa", "abrir", "troco"],
+    furo: ["auditoria", "diferenca", "fechamento", "caixa"],
+    quebra: ["diferenca", "auditoria", "perda"],
+    comanda: ["conta", "mesa", "pedido"],
+    "86": ["acabou", "esgotado", "indisponivel", "estoque"],
+    esgotou: ["esgotado", "indisponivel", "estoque"],
+    acabou: ["esgotado", "indisponivel", "estoque"],
+    chapa: ["cozinha", "kds", "impressora"],
+    ticket: ["impressora", "comanda", "kds"],
+    bobina: ["impressora", "papel"],
+    zap: ["whatsapp"],
+    wpp: ["whatsapp"],
+    maquininha: ["cartao", "pagamento", "conciliacao"],
+    taxa: ["servico", "gorjeta", "couvert"],
+    gorjeta: ["servico", "taxa", "rateio"],
+    "10%": ["servico", "taxa"],
+    nota: ["fiscal", "nfe", "nfce"],
+    cupom: ["fiscal", "nota", "fidelidade"],
+    fiado: ["conta", "receber", "cliente"],
+    pendura: ["conta", "receber", "cliente"],
+    funcionario: ["equipe", "pessoa", "consumo"],
+    garcom: ["equipe", "pessoa", "pin"],
+    senha: ["pin", "acesso"],
+    preco: ["cardapio", "cotacao", "custo"],
+    promocao: ["oferta", "happy", "hour"],
+    happy: ["happy", "hour", "promocao"],
+    inventario: ["contagem", "estoque"],
+    perda: ["quebra", "estoque", "descarte"],
+    reserva: ["reservar", "mesa", "espera"],
+};
+
+/** Palavras buscadas, cada uma com as alternativas do glossário: [["sangria","caixa","retirada",…], …]. */
+export function alternativas(consulta) {
+    return palavras(consulta).map((p) => [p, ...(GLOSSARIO_BAR[p] || [])]);
+}
+
 /** Distância de edição limitada (erro de digitação leve: "whatapp" ~ "whatsapp"). */
 export function parecido(a, b) {
     if (Math.abs(a.length - b.length) > 1) {
@@ -68,13 +110,18 @@ export function pontuar(tokens, campos) {
     }
     let pontos = 0;
     let achadas = 0;
+    const listas = campos.map(([texto, peso]) => [palavras(texto), peso]);
     for (const token of tokens) {
+        // Cada palavra buscada vale se ela OU uma alternativa do glossário aparece (alternativa vale um pouco menos)
+        const opcoes = Array.isArray(token) ? token : [token];
         let melhor = 0;
-        for (const [texto, peso] of campos) {
-            if (bate(token, palavras(texto))) {
-                melhor = Math.max(melhor, peso);
+        opcoes.forEach((opcao, i) => {
+            for (const [lista, peso] of listas) {
+                if (bate(opcao, lista)) {
+                    melhor = Math.max(melhor, i === 0 ? peso : peso * 0.8);
+                }
             }
-        }
+        });
         if (melhor) {
             achadas++;
             pontos += melhor;
@@ -91,7 +138,7 @@ function soOsMelhores(lista) {
 }
 
 export function buscar(indice, consulta) {
-    const tokens = palavras(consulta);
+    const tokens = alternativas(consulta);
     const textoPassos = (html) => (html || "").replace(/<[^>]+>/g, " ");
     const artigos = indice.artigos
         .map((a) => ({
@@ -119,6 +166,35 @@ export function buscar(indice, consulta) {
         telas: soOsMelhores(telas).slice(0, 6).map(item),
         chaves: soOsMelhores(chaves).slice(0, 5).map(item),
     };
+}
+
+/** Texto com as palavras buscadas marcadas em <mark> (o texto é escapado antes: seguro). */
+export function realcar(texto, consulta) {
+    const seguro = (texto || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const termos = palavras(consulta).filter((t) => t.length >= 3);
+    if (!termos.length) {
+        return markup(seguro);
+    }
+    const base = normalizar(seguro);
+    const marcas = [];
+    for (const termo of termos) {
+        let i = base.indexOf(termo);
+        while (i >= 0) {
+            marcas.push([i, i + termo.length]);
+            i = base.indexOf(termo, i + termo.length);
+        }
+    }
+    marcas.sort((a, b) => a[0] - b[0]);
+    let saida = "";
+    let pos = 0;
+    for (const [ini, fim] of marcas) {
+        if (ini < pos) {
+            continue;
+        }
+        saida += seguro.slice(pos, ini) + "<mark>" + seguro.slice(ini, fim) + "</mark>";
+        pos = fim;
+    }
+    return markup(saida + seguro.slice(pos));
 }
 
 // ---------------------------------------------------------------- destaque do campo na tela aberta
@@ -217,6 +293,22 @@ export const ajudaService = {
                     kwargs: {},
                 }).catch(() => {});
             },
+            visualizar(artigoId) {
+                rpc("/web/dataset/call_kw/boteco.ajuda.artigo/visualizar", {
+                    model: "boteco.ajuda.artigo", method: "visualizar", args: [artigoId], kwargs: {},
+                }).catch(() => {});
+            },
+            perguntar(pergunta, termo) {
+                const { xmlid, modelo } = servico.telaAtual();
+                return rpc("/web/dataset/call_kw/boteco.ajuda.artigo/perguntar", {
+                    model: "boteco.ajuda.artigo", method: "perguntar",
+                    args: [pergunta, [xmlid, modelo].filter(Boolean).join(" · "), termo], kwargs: {},
+                });
+            },
+            abrirPrimeirosPassos() {
+                servico.fechar();
+                action.doAction("boteco_base.action_boteco_primeiros_passos");
+            },
             avaliar(artigoId, util) {
                 return rpc("/web/dataset/call_kw/boteco.ajuda.artigo/avaliar", {
                     model: "boteco.ajuda.artigo",
@@ -255,7 +347,10 @@ export class AjudaPainel extends Component {
     setup() {
         this.ajuda = useService("boteco_ajuda");
         this.estado = useState(this.ajuda.estado);
-        this.state = useState({ consulta: "", artigoId: null, avaliado: {} });
+        this.state = useState({
+            consulta: "", artigoId: null, avaliado: {}, foto: null, largura: this.larguraSalva(),
+            perguntando: false, pergunta: "", perguntou: false,
+        });
         this.campo = useRef("busca");
         this._ultimaRegistrada = "";
         this._timer = null;
@@ -289,9 +384,97 @@ export class AjudaPainel extends Component {
         return buscar(this.indice, this.state.consulta);
     }
 
+    /** "Sugestões para esta tela": artigos ligados à ação ou ao modelo abertos agora. */
     get daTela() {
         const { xmlid, modelo } = this.ajuda.telaAtual();
-        return this.indice.artigos.filter((a) => a.telas.some((t) => t === xmlid || t === modelo)).slice(0, 4);
+        if (!xmlid && !modelo) {
+            return [];
+        }
+        return this.indice.artigos
+            .filter((a) => a.telas.some((t) => t === xmlid || t === modelo) || (xmlid && a.acao === xmlid))
+            .slice(0, 4);
+    }
+
+    get chips() {
+        return (this.indice.chips || []).slice(0, 6);
+    }
+
+    get implantacao() {
+        return this.indice.implantacao || null;
+    }
+
+    /** Fim de todo artigo: relacionados; sem relacionados, outros da mesma tela (nunca um beco sem saída). */
+    get proximos() {
+        const atual = this.artigo;
+        if (!atual) {
+            return [];
+        }
+        let lista = this.relacionados;
+        if (!lista.length) {
+            lista = this.indice.artigos.filter((a) => a.id !== atual.id && a.telas.some((t) => atual.telas.includes(t)));
+        }
+        if (!lista.length) {
+            lista = this.indice.artigos.filter((a) => a.id !== atual.id).slice(0, 3);
+        }
+        return lista.slice(0, 4);
+    }
+
+    realce(texto) {
+        return realcar(texto, this.state.consulta);
+    }
+
+    usarChip(chip) {
+        this.state.consulta = chip;
+        this.state.artigoId = null;
+        this.estado.pedido = null;
+        this.focar();
+    }
+
+    // ---------------------------------------------------------- largura do painel (arrastar a borda)
+    larguraSalva() {
+        try {
+            return parseInt(localStorage.getItem("boteco_ajuda_largura"), 10) || 460;
+        } catch {
+            return 460;
+        }
+    }
+
+    iniciarRedimensionar(ev) {
+        ev.preventDefault();
+        const mover = (e) => {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            this.state.largura = Math.max(340, Math.min(window.innerWidth - 40, window.innerWidth - x));
+        };
+        const soltar = () => {
+            window.removeEventListener("pointermove", mover);
+            window.removeEventListener("pointerup", soltar);
+            try {
+                localStorage.setItem("boteco_ajuda_largura", String(this.state.largura));
+            } catch {
+                // sem armazenamento: só não lembra
+            }
+        };
+        window.addEventListener("pointermove", mover);
+        window.addEventListener("pointerup", soltar);
+    }
+
+    // ---------------------------------------------------------- foto ampliada (lightbox)
+    aoClicarArtigo(ev) {
+        const img = ev.target.closest("img");
+        if (img) {
+            this.state.foto = img.getAttribute("src");
+        }
+    }
+
+    // ---------------------------------------------------------- pergunta ao assistente
+    async enviarPergunta() {
+        const texto = (this.state.pergunta || this.state.consulta).trim();
+        if (!texto) {
+            return;
+        }
+        await this.ajuda.perguntar(texto, this.state.consulta.trim());
+        this.state.perguntou = true;
+        this.state.perguntando = false;
     }
 
     get maisProcurados() {
@@ -309,6 +492,7 @@ export class AjudaPainel extends Component {
 
     aoDigitar(ev) {
         this.state.consulta = ev.target.value;
+        this.state.perguntou = false;
         this.state.artigoId = null;
         this.estado.pedido = null;
         clearTimeout(this._timer);
@@ -326,7 +510,9 @@ export class AjudaPainel extends Component {
     aoTeclar(ev) {
         if (ev.key === "Escape") {
             ev.preventDefault();
-            if (this.state.artigoId) {
+            if (this.state.foto) {
+                this.state.foto = null;
+            } else if (this.state.artigoId) {
                 this.state.artigoId = null;
             } else {
                 this.ajuda.fechar();
@@ -343,6 +529,8 @@ export class AjudaPainel extends Component {
 
     abrirArtigo(artigo) {
         this.state.artigoId = artigo.id;
+        this.ajuda.visualizar(artigo.id);
+        this.state.perguntou = false;
     }
 
     voltar() {

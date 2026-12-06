@@ -1,9 +1,7 @@
 // Ajuda rápida: painel lateral à direita, por cima da tela atual (a pessoa continua vendo onde estava)
-.o_bt_ajuda_fundo {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, .25); z-index: 1060;
-}
 .o_bt_ajuda {
-    position: fixed; top: 0; right: 0; bottom: 0; width: #{"min(460px, 100vw)"}; z-index: 1061;
+    position: fixed; top: 0; right: 0; bottom: 0; width: #{"min(var(--bt-ajuda-largura, 460px), 100vw)"}; z-index: 1061;
+    animation: o_bt_ajuda_entrar .18s ease-out;
     background: var(--bt-ui-superficie); color: var(--bt-ui-texto); box-shadow: var(--bt-ui-sombra-forte);
     display: flex; flex-direction: column;
 
@@ -52,3 +50,43 @@
     outline: 3px solid #ea580c !important; outline-offset: 2px; border-radius: 4px;
     animation: o_bt_pulso 1s ease-in-out 4;
 }
+
+// ---------------------------------------------------------------- Central de ajuda 2026
+@keyframes o_bt_ajuda_entrar { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .o_bt_ajuda { animation: none; } }
+.o_bt_ajuda {
+    border-left: 1px solid var(--bt-ui-borda);
+    .o_bt_ajuda__alca { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; touch-action: none;
+        &:hover { background: color-mix(in srgb, var(--bt-ui-info) 30%, transparent); } }
+    .o_bt_ajuda__busca { min-height: 44px; }
+    .o_bt_ajuda__chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px 0;
+        button { border: 1px solid var(--bt-ui-borda-forte); background: var(--bt-ui-superficie); color: var(--bt-ui-texto);
+            border-radius: 999px; padding: 6px 12px; min-height: 36px; font-size: .85rem;
+            &:hover { border-color: var(--bt-ui-info); color: var(--bt-ui-info); } } }
+    .o_bt_ajuda__item { min-height: 48px; mark { background: color-mix(in srgb, #facc15 45%, transparent); color: inherit; padding: 0 1px; border-radius: 3px; } }
+    .o_bt_ajuda__implantacao { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0;
+        background: color-mix(in srgb, var(--bt-ui-bom) 12%, var(--bt-ui-superficie)); color: var(--bt-ui-texto);
+        border-radius: 12px; padding: 12px 14px; margin: 4px 0 8px;
+        .fa { color: var(--bt-ui-bom); font-size: 1.3rem; } small { display: block; color: var(--bt-ui-texto-suave); } }
+    // Artigo escaneável: passos numerados em círculos, dicas e alertas em destaque
+    .o_bt_ajuda__passos {
+        font-size: 1rem; line-height: 1.55;
+        ol { counter-reset: passo; list-style: none; padding-left: 0; }
+        ol > li { counter-increment: passo; position: relative; padding: 4px 0 10px 38px; }
+        ol > li::before { content: counter(passo); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%;
+            display: grid; place-items: center; font-size: .8rem; font-weight: 800; background: var(--bt-ui-destaque); color: #fff; }
+        .bt-dica, .bt-alerta, .bt-atencao { border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+        .bt-dica { background: color-mix(in srgb, var(--bt-ui-info) 10%, var(--bt-ui-superficie)); border: 1px solid color-mix(in srgb, var(--bt-ui-info) 30%, transparent); }
+        .bt-alerta, .bt-atencao { background: color-mix(in srgb, var(--bt-ui-atencao) 12%, var(--bt-ui-superficie)); border: 1px solid color-mix(in srgb, var(--bt-ui-atencao) 35%, transparent); }
+        img { max-width: 100%; border-radius: 8px; cursor: zoom-in; }
+    }
+    .o_bt_ajuda__foto-btn { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in;
+        span { font-size: .8rem; color: var(--bt-ui-texto-suave); } }
+    .o_bt_ajuda__proximos { margin-top: 16px; }
+    .o_bt_ajuda__avaliacao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        .btn { min-height: 44px; margin-left: 0; } }
+}
+.o_bt_ajuda__lightbox { position: fixed; inset: 0; z-index: 1070; background: rgba(0, 0, 0, .85); display: grid; place-items: center; padding: 24px; cursor: zoom-out;
+    img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+    .btn { position: absolute; top: 16px; right: 16px; min-width: 48px; min-height: 48px; border-radius: 50%; } }
+@media (max-width: 640px) { .o_bt_ajuda { width: 100vw !important; .o_bt_ajuda__alca { display: none; } } }

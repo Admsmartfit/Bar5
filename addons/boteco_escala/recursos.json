@@ -1,0 +1,23 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "escala_turnos",
+      "nome": "Escala de turnos pela previsão de movimento",
+      "categoria": "Equipe",
+      "quem_usa": "equipe toda",
+      "para_que_serve": "Sugere quantas pessoas por turno pelo movimento das últimas 4 semanas, mostra o custo de pessoal sobre o faturamento e avisa antes de publicar (sem folga, horas demais, turno descoberto).",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "ponto_pin",
+      "nome": "Ponto (entrada/saída) pelo PIN",
+      "categoria": "Equipe",
+      "quem_usa": "equipe toda",
+      "para_que_serve": "Entrada e saída com o PIN no tablet da entrada (endereço /boteco/ponto). Relatório escalado x trabalhado e arquivo para a folha.",
+      "depende": [],
+      "desde": "2026-10-01"
+    }
+  ]
+}

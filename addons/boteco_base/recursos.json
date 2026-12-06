@@ -1,0 +1,328 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "ocupacao_padrao_mesa",
+      "nome": "Sugerir capacidade padrão na abertura da mesa",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Ao abrir a mesa, o número de pessoas já vem com os lugares cadastrados. O garçom só confirma ou ajusta.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "salao_juncao_mesas",
+      "nome": "Juntar mesas somando o número de clientes",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Mesas juntadas somam as pessoas, para grupo grande pedir sem ser barrado à toa.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "tablet_neutro_anti_burst",
+      "nome": "Tablet neutro (sem ajuste de clientes) + trava anti-toque repetido",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "O cliente não muda o número de pessoas no tablet; toques repetidos no + e envio duplo são ignorados.",
+      "depende": [
+        "autoatendimento_qr"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "tablet_chamada_qualificada",
+      "nome": "Botões de chamada qualificada no tablet (copos/gelo, guardanapos, conta)",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "No tablet, o cliente diz o que precisa (copos/gelo, guardanapos, conta no cartão ou Pix).",
+      "depende": [
+        "autoatendimento_qr"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "quarentena_pedidos_anomalos",
+      "nome": "Motor de quarentena (N+X): barrar pedidos fora do padrão e alertar garçom/caixa",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Pedido do tablet fora do normal para a mesa (ex.: 10 pratos para 2 pessoas) espera o garçom confirmar antes de ir para a cozinha.",
+      "depende": [
+        "autoatendimento_qr"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "validacao_zscore_ticket",
+      "nome": "Trava de anomalia financeira (3x ticket médio / Z-Score)",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Segura também envios com valor muito acima do que as mesas costumam gastar (precisa de 20 contas de histórico).",
+      "depende": [
+        "quarentena_pedidos_anomalos"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "insumo_copos_primeira_cerveja",
+      "nome": "1ª cerveja: imprimir aviso de [N] copos no bar (e delta de novos clientes)",
+      "categoria": "Cozinha e bar",
+      "quem_usa": "cozinha e bar",
+      "para_que_serve": "Na 1ª cerveja da mesa o ticket do bar manda levar os copos; se chegar mais gente, só os que faltam.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "correlacao_vinho_agua",
+      "nome": "Vinho: imprimir [N] taças/balde no bar e alertar garçom para oferecer água",
+      "categoria": "Cozinha e bar",
+      "quem_usa": "cozinha e bar",
+      "para_que_serve": "Vinho imprime taças, saca-rolhas e balde; se a mesa não tem água, o garçom é avisado para oferecer.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "insumo_pratos_compartilhados",
+      "nome": "Pratos compartilhados/lanches: imprimir [N] pratos e cesta de guardanapos",
+      "categoria": "Cozinha e bar",
+      "quem_usa": "cozinha e bar",
+      "para_que_serve": "Porções e tábuas imprimem pratos e talheres para a mesa; lanches imprimem cesta de guardanapos.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "hold_fire_sobremesa_2_tempo",
+      "nome": "Hold & Fire: reter sobremesa (2º tempo) quando pedida junto com prato principal",
+      "categoria": "Cozinha e bar",
+      "quem_usa": "cozinha e bar",
+      "para_que_serve": "Sobremesa pedida junto com o prato só começa quando o prato principal fica pronto.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "capacidade_finita_congelados",
+      "nome": "Limitar plano de produção pela capacidade diária da cozinha",
+      "categoria": "Produção e venda a bares",
+      "quem_usa": "cozinha central",
+      "para_que_serve": "O plano de produção não sugere mais do que a cozinha consegue fazer no dia.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "controle_volume_freezer",
+      "nome": "Controlar espaço livre nos freezers / câmara fria (litros)",
+      "categoria": "Produção e venda a bares",
+      "quem_usa": "cozinha central",
+      "para_que_serve": "O plano de produção não sugere mais do que cabe nos freezers e na câmara fria.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "reserva_estoque_bar_b2b",
+      "nome": "Proteger reserva mínima de congelados do bar contra vendas B2B",
+      "categoria": "Produção e venda a bares",
+      "quem_usa": "cozinha central",
+      "para_que_serve": "Venda para outros bares não pode usar a reserva mínima que o salão precisa.",
+      "depende": [
+        "vendas_b2b"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "explosao_insumos_fator_coccao",
+      "nome": "Fator de correção/cocção na receita e alerta de matéria-prima faltante",
+      "categoria": "Produção e venda a bares",
+      "quem_usa": "cozinha central",
+      "para_que_serve": "A receita considera perda na limpeza e no fogo, e o plano avisa a matéria-prima que falta.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "leitor_orcamento_pdf_imagem",
+      "nome": "Leitor de orçamentos em PDF e foto/imagem",
+      "categoria": "Compras",
+      "quem_usa": "dono e gerente",
+      "para_que_serve": "Lê orçamento de fornecedor em PDF ou texto colado e guarda os preços. Fotos, WhatsApp, sites e Instagram chegam pelo serviço externo de cotações.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "radar_precos_oportunidade",
+      "nome": "Radar de preços interessantes e economia nos congelados",
+      "categoria": "Compras",
+      "quem_usa": "dono e gerente",
+      "para_que_serve": "Avisa quando um insumo está 10% ou mais abaixo da média e quanto isso economiza nas receitas.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "pdv_atalhos_f1_f12",
+      "nome": "Atalhos F1-F12 no PDV e edição de pagamento pós-venda",
+      "categoria": "Financeiro e caixa",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Atalhos de teclado no caixa (ainda não implementado: Etapa 19).",
+      "depende": [],
+      "desde": "2026-10-01",
+      "em_breve": true
+    },
+    {
+      "chave": "pdv_fichas_avulsas",
+      "nome": "Fichas avulsas por unidade com código de barras",
+      "categoria": "Financeiro e caixa",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Fichas avulsas com código de barras (ainda não implementado: Etapa 19).",
+      "depende": [],
+      "desde": "2026-10-01",
+      "em_breve": true
+    },
+    {
+      "chave": "pdv_balanca_ean13",
+      "nome": "Etiqueta de balança EAN-13 e produtos meio a meio",
+      "categoria": "Financeiro e caixa",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Etiqueta de balança e meio a meio (ainda não implementado: Etapa 19).",
+      "depende": [],
+      "desde": "2026-10-01",
+      "em_breve": true
+    },
+    {
+      "chave": "portaria_validador_saida",
+      "nome": "Validador de saída na portaria (comanda paga vs. pendente)",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Tela da portaria: bipa a comanda na saída e mostra VERDE (paga) ou VERMELHO (pendente).",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "garcom_tags_rapidas",
+      "nome": "Tags rápidas de observação para o garçom e DeepLink Smart POS",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Observações de 1 toque no PDV ([Sem cebola], [Ao ponto]...) e cobrança direto na maquininha.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "kds_totalizador_pacing",
+      "nome": "KDS avançado: totalizador de grelha, pacing de praças e bump bar",
+      "categoria": "Cozinha e bar",
+      "quem_usa": "cozinha e bar",
+      "para_que_serve": "Na tela da cozinha: soma dos itens iguais, pratos da mesma mesa saindo juntos e teclado numérico.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "crm_whatsapp_ia",
+      "nome": "Régua de clientes sumidos/aniversariantes (e futuro agente de WhatsApp)",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Lista de clientes que sumiram e aniversariantes, com mensagem pronta para o WhatsApp.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "delivery_roteirizacao_motoboy",
+      "nome": "Delivery: taxa por bairro, entregas e acerto de motoboys",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Taxa de entrega por bairro, controle das entregas e acerto dos motoboys.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "financeiro_pix_rateio",
+      "nome": "Rateio da taxa de serviço (10%) entre garçons, cozinha/bar e casa",
+      "categoria": "Financeiro e caixa",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Divide a taxa de serviço entre garçons, cozinha/bar e casa.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "pin_fora_da_rede",
+      "nome": "Entrar por PIN também fora da rede do bar (só para testes)",
+      "categoria": "Sistema",
+      "quem_usa": "todos",
+      "para_que_serve": "Abre a tela de PIN (/boteco/pin) também pelo endereço da internet, para testar o garçom, o caixa e a cozinha de fora do bar. Os bloqueios por PIN errado continuam valendo. Desligue quando terminar os testes.",
+      "depende": [],
+      "desde": "2026-12-06"
+    },
+    {
+      "chave": "mensagens",
+      "nome": "Mensagens e notas internas nas telas (Enviar mensagem, Notas internas, histórico)",
+      "categoria": "Sistema",
+      "quem_usa": "todos",
+      "para_que_serve": "A coluna “Enviar mensagem / Notas internas” ao lado dos cadastros. Desligada, as telas ficam mais largas e simples; nada é apagado. Vale depois de recarregar a página.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "ajuda_rapida",
+      "nome": "Ajuda rápida pesquisável (botão ?, F1 e Ctrl+K)",
+      "categoria": "Sistema",
+      "quem_usa": "todos",
+      "para_que_serve": "Botão ?, F1 e Ctrl+K abrem a busca de “como faço” com passo a passo, caminho no menu e a tela.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "assistente_implantacao",
+      "nome": "Primeiros passos (assistente de configuração)",
+      "categoria": "Sistema",
+      "quem_usa": "todos",
+      "para_que_serve": "Lista de primeiros passos para o dono até abrir a casa; cada passo se marca sozinho.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "qr_bebidas",
+      "nome": "QR Code expresso de bebidas (2º QR por mesa)",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Segundo QR em cada mesa só de bebidas: o cliente repete com 1 toque e vai direto para o bar, sem liberação do garçom (só na rede do bar e com a mesa aberta). Fechadas sem teto; preparadas com teto:",
+      "depende": [
+        "autoatendimento_qr"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "fidelidade",
+      "nome": "Fidelidade / cashback no PDV e no tablet",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Cartão fidelidade pelo celular do cliente (ex.: 10 chopes = 1 grátis, que entra sozinho na conta), cashback e cupom de aniversário. Os programas ficam em Vendas › Delivery e clientes › Fidelidade e cashback. Consumo de funcionário nunca soma pontos.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "fidelidade_com_promocao",
+      "nome": "Fidelidade também soma pontos em happy hour e ofertas",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Fidelidade também soma pontos em happy hour e ofertas",
+      "depende": [
+        "fidelidade"
+      ],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "vendas_b2b",
+      "nome": "Venda a bares (B2B): menus, metas e pedidos recorrentes",
+      "categoria": "Produção e venda a bares",
+      "quem_usa": "cozinha central",
+      "para_que_serve": "Venda de congelados e assessoria para outros bares. Desligado, os menus e as metas somem e os dados ficam guardados.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "autoatendimento_qr",
+      "nome": "Autoatendimento: QR Code e tablets nas mesas",
+      "categoria": "Salão e pedidos",
+      "quem_usa": "garçom e cliente",
+      "para_que_serve": "Cliente pede pelo QR Code ou pelo tablet da mesa. Desligado, os menus de tablets e celulares somem (nada é apagado).",
+      "depende": [],
+      "desde": "2026-10-01"
+    }
+  ]
+}

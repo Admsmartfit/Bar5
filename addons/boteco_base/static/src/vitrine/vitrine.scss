@@ -1,0 +1,78 @@
+// Vitrine de Recursos — usa os tokens do Design System (boteco_ui.scss): claro e escuro corretos.
+.o_bt_vitrine {
+    height: 100%; overflow-y: auto; background: var(--bt-ui-fundo); color: var(--bt-ui-texto); padding: 0 0 40px;
+
+    .o_bt_vitrine__topo {
+        background: var(--bt-ui-superficie); border-bottom: 1px solid var(--bt-ui-borda); padding: 18px 24px;
+        display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+        h1 { margin: 2px 0 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+        p { margin: 4px 0 0; color: var(--bt-ui-texto-suave); }
+    }
+    .o_bt_vitrine__sobre { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bt-ui-texto-suave); }
+    .o_bt_vitrine__acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .o_bt_vitrine__contador { background: color-mix(in srgb, var(--bt-ui-bom) 14%, transparent); color: var(--bt-ui-bom);
+        border-radius: 12px; padding: 9px 14px; font-weight: 600; }
+    .o_bt_vitrine__busca { position: relative; margin: 0;
+        .fa { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--bt-ui-texto-fraco); }
+        input { width: 260px; min-height: 44px; border-radius: 999px; padding-left: 38px; } }
+    .o_bt_vitrine__acoes .btn { min-height: 44px; }
+
+    > .o_bt_vitrine__categorias, > .o_bt_vitrine__novidades, > .o_bt_vitrine__aviso, > .o_bt_vitrine__grade,
+    > .alert, > .o_bt_vitrine__vazio, > .o_bt_vitrine__rodape { margin-left: 24px; margin-right: 24px; }
+    .o_bt_vitrine__categorias { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; margin-bottom: 14px;
+        button { min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; border: 1px solid var(--bt-ui-borda-forte);
+            background: var(--bt-ui-superficie); color: var(--bt-ui-texto);
+            span { opacity: .65; margin-left: 4px; }
+            &[aria-pressed="true"] { background: var(--bt-ui-texto); color: var(--bt-ui-superficie); border-color: var(--bt-ui-texto); } } }
+    .o_bt_vitrine__novidades { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+        background: color-mix(in srgb, var(--bt-ui-info) 10%, var(--bt-ui-superficie)); border: 1px solid color-mix(in srgb, var(--bt-ui-info) 35%, transparent);
+        .fa { color: var(--bt-ui-info); } }
+    .o_bt_vitrine__aviso { background: var(--bt-ui-texto); color: var(--bt-ui-superficie); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
+
+    .o_bt_vitrine__grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 340px)"}, 1fr)); gap: 14px; margin-top: 14px; }
+    .o_bt_vitrine__cartao {
+        background: var(--bt-ui-superficie); border: 1px solid var(--bt-ui-borda); border-radius: 16px; padding: 16px 18px;
+        display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, box-shadow .2s;
+        &[data-ligado="1"] { border-color: color-mix(in srgb, var(--bt-ui-bom) 55%, transparent); }
+        &[data-embreve="1"] { opacity: .7; }
+        &:hover { box-shadow: var(--bt-ui-sombra); }
+        p { margin: 0; line-height: 1.5; font-size: .92rem; }
+        footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px;
+            border-top: 1px solid var(--bt-ui-borda); font-size: .85rem; }
+    }
+    .o_bt_vitrine__cartao--esqueleto { min-height: 170px; background: linear-gradient(90deg, var(--bt-ui-superficie), var(--bt-ui-superficie-2), var(--bt-ui-superficie));
+        background-size: 200% 100%; animation: o_bt_vitrine_brilho 1.2s infinite; }
+    .o_bt_vitrine__cabeca { display: flex; gap: 12px; align-items: flex-start; }
+    .o_bt_vitrine__icone { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto;
+        font-weight: 800; font-size: .85rem; color: #fff; background: #4b5563;
+        &[data-cat="Salão e pedidos"] { background: #2563eb; } &[data-cat="Cozinha e bar"] { background: #c2410c; }
+        &[data-cat="Clientes"] { background: #7c3aed; } &[data-cat="Compras"] { background: #0f766e; }
+        &[data-cat="Produção e venda a bares"] { background: #a16207; } &[data-cat="Equipe"] { background: #be185d; }
+        &[data-cat="Financeiro e caixa"] { background: #15803d; } }
+    .o_bt_vitrine__nome { flex: 1; min-width: 0;
+        h2 { margin: 0; font-size: 1.02rem; font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        small { color: var(--bt-ui-texto-suave); } }
+    .o_bt_vitrine__selo { background: var(--bt-ui-info); color: #fff; font-size: .68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .o_bt_vitrine__selo--breve { background: var(--bt-ui-texto-fraco); }
+    .o_bt_vitrine__muda { color: var(--bt-ui-texto-suave); }
+    .o_bt_vitrine__depende { font-size: .85rem !important; color: var(--bt-ui-atencao); background: color-mix(in srgb, var(--bt-ui-atencao) 12%, var(--bt-ui-superficie)); border-radius: 8px; padding: 6px 10px; }
+    .o_bt_vitrine__estado { font-weight: 600; color: var(--bt-ui-texto-suave); }
+    [data-ligado="1"] .o_bt_vitrine__estado { color: var(--bt-ui-bom); }
+
+    // Chave liga/desliga (alvo de toque de 48 px)
+    .o_bt_vitrine__chave { flex: 0 0 auto; width: 56px; height: 32px; border-radius: 999px; border: 0; padding: 3px;
+        background: var(--bt-ui-borda-forte); display: flex; align-items: center; transition: background .2s; margin: 6px 0;
+        span { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+        &[aria-checked="true"] { background: var(--bt-ui-bom); span { transform: translateX(24px); } }
+        &:disabled { opacity: .5; cursor: not-allowed; }
+        &:focus-visible { outline: var(--bt-ui-foco); outline-offset: 2px; } }
+    .o_bt_vitrine__vazio { text-align: center; color: var(--bt-ui-texto-suave); padding: 32px 0; }
+    .o_bt_vitrine__rodape { margin-top: 24px; font-size: .85rem; color: var(--bt-ui-texto-suave); }
+
+    @media (max-width: 640px) {
+        .o_bt_vitrine__topo { padding: 14px 16px; }
+        .o_bt_vitrine__busca input { width: 100%; }
+        > .o_bt_vitrine__categorias, > .o_bt_vitrine__grade, > .o_bt_vitrine__novidades { margin-left: 12px; margin-right: 12px; }
+    }
+}
+@keyframes o_bt_vitrine_brilho { to { background-position: -200% 0; } }

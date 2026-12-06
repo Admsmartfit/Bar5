@@ -53,8 +53,20 @@
     <menuitem id="menu_boteco_config" name="Configuração" parent="menu_boteco_root" sequence="90"
               groups="group_gerente"/>
     <menuitem id="menu_boteco_sec_sistema" name="Sistema" parent="menu_boteco_config" sequence="10" groups="group_dono"/>
-    <menuitem id="menu_boteco_central_recursos" name="Liga / desliga recursos" parent="menu_boteco_sec_sistema"
-              sequence="10" action="action_boteco_central_recursos"/>
+    <!-- Vitrine de Recursos: liga/desliga com explicação (catálogo nos recursos.json dos módulos) -->
+    <record id="action_boteco_vitrine" model="ir.actions.client">
+        <field name="name">Vitrine de Recursos</field>
+        <field name="tag">boteco_base.vitrine</field>
+    </record>
+    <menuitem id="menu_boteco_vitrine" name="Liga / desliga recursos" parent="menu_boteco_sec_sistema"
+              sequence="9" action="action_boteco_vitrine"/>
+    <menuitem id="menu_boteco_central_recursos" name="Ajustes avançados dos recursos" parent="menu_boteco_sec_sistema"
+              sequence="11" action="action_boteco_central_recursos"/>
+
+    <!-- A tela "Aplicativos" do Odoo instala/desinstala programas (desinstalar APAGA dados): só no modo desenvolvedor -->
+    <record id="base.menu_management" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
     <menuitem id="menu_boteco_atualizacao" name="Atualizar sistema" parent="menu_boteco_sec_sistema"
               sequence="20" action="action_boteco_atualizacao"/>
     <menuitem id="menu_boteco_ajuda_artigos" name="Artigos da ajuda" parent="menu_boteco_sec_sistema" sequence="40"

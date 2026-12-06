@@ -1,0 +1,23 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "checklists_appcc",
+      "nome": "Checklists de abertura/fechamento e APPCC",
+      "categoria": "Equipe",
+      "quem_usa": "equipe toda",
+      "para_que_serve": "Abertura, fechamento, recebimento, chopeira e pragas (base RDC 216) pelo celular, com foto e assinatura por PIN. Item crítico fora da faixa avisa o gerente na hora. PDF para a fiscalização.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "manutencao_preventiva",
+      "nome": "Manutenção preventiva (chopeira, freezers, gás)",
+      "categoria": "Equipe",
+      "quem_usa": "equipe toda",
+      "para_que_serve": "Plano da chopeira, filtros, extintores, coifa e gás. Avisa no Painel do dono 3 dias antes e quando vence; guarda o histórico com o custo.",
+      "depende": [],
+      "desde": "2026-10-01"
+    }
+  ]
+}

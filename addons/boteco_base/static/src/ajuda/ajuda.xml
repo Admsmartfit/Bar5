@@ -2,18 +2,24 @@
 <templates xml:space="preserve">
     <t t-name="boteco_base.AjudaPainel">
         <t t-if="estado.aberto">
-            <div class="o_bt_ajuda_fundo" t-on-click="() => this.ajuda.fechar()"/>
-            <aside class="o_bt_ajuda o_bt_ui" role="dialog" aria-label="Ajuda rápida" t-on-keydown="aoTeclar">
+            <!-- Painel lateral que NÃO bloqueia a tela: dá para ler o passo a passo e fazer ao mesmo tempo -->
+            <aside class="o_bt_ajuda o_bt_ui" role="complementary" aria-label="Central de ajuda" t-on-keydown="aoTeclar"
+                   t-attf-style="--bt-ajuda-largura: {{ state.largura }}px">
+                <div class="o_bt_ajuda__alca" title="Arraste para mudar a largura" aria-hidden="true"
+                     t-on-pointerdown="iniciarRedimensionar"/>
                 <header class="o_bt_ajuda__topo">
                     <i class="fa fa-search"/>
                     <input t-ref="busca" class="o_bt_ajuda__busca" type="search" autocomplete="off"
-                           placeholder="O que você quer fazer? Ex.: cadastrar whatsapp"
+                           placeholder="O que você quer fazer? Ex.: sangria, furo no caixa, 86"
                            t-att-value="state.consulta" t-on-input="aoDigitar"/>
                     <button class="btn btn-link o_bt_ajuda__fechar" title="Fechar (Esc)" t-on-click="() => this.ajuda.fechar()">
                         <i class="fa fa-times"/>
                     </button>
                 </header>
 
+                <div t-if="!artigo and chips.length" class="o_bt_ajuda__chips" aria-label="Dúvidas mais comuns">
+                    <button t-foreach="chips" t-as="chip" t-key="chip" type="button" t-on-click="() => this.usarChip(chip)" t-esc="chip"/>
+                </div>
                 <div class="o_bt_ajuda__corpo">
                     <div t-if="estado.carregando" class="text-muted p-3">Carregando a ajuda…</div>
 
@@ -28,31 +34,42 @@
                         <div t-elif="artigo.sem_acesso" class="alert alert-warning py-2" role="status">
                             Esta tela não aparece para o seu perfil. Peça ao gerente.
                         </div>
-                        <div class="o_bt_ajuda__passos" t-out="passosHtml(artigo)"/>
-                        <img t-if="artigo.foto" class="o_bt_ajuda__foto" t-att-src="artigo.foto" alt="Foto da tela"/>
+                        <div class="o_bt_ajuda__passos" t-out="passosHtml(artigo)" t-on-click="aoClicarArtigo"/>
+                        <button t-if="artigo.foto" type="button" class="o_bt_ajuda__foto-btn" title="Ampliar a foto"
+                                t-on-click="() => this.state.foto = artigo.foto">
+                            <img class="o_bt_ajuda__foto" t-att-src="artigo.foto" alt="Foto da tela"/>
+                            <span><i class="fa fa-search-plus"/> Toque para ampliar</span>
+                        </button>
                         <button t-if="artigo.acao" class="btn btn-primary btn-lg w-100 my-2"
                                 t-on-click="() => this.ajuda.abrirTela(artigo.acao, artigo.destacar)">
                             <i class="fa fa-external-link"/> Abrir esta tela
                         </button>
-                        <div t-if="relacionados.length" class="mt-3">
-                            <div class="o_bt_ajuda__grupo">Relacionados</div>
-                            <button t-foreach="relacionados" t-as="r" t-key="r.id" class="o_bt_ajuda__item"
-                                    t-on-click="() => this.abrirArtigo(r)" t-esc="r.titulo"/>
+                        <div t-if="proximos.length" class="o_bt_ajuda__proximos">
+                            <div class="o_bt_ajuda__grupo">Próximos passos</div>
+                            <button t-foreach="proximos" t-as="r" t-key="r.id" class="o_bt_ajuda__item"
+                                    t-on-click="() => this.abrirArtigo(r)">
+                                <i class="fa fa-arrow-right"/> <t t-esc="r.titulo"/>
+                            </button>
                         </div>
                         <div class="o_bt_ajuda__avaliacao">
                             <t t-if="state.avaliado[artigo.id]">Obrigado! Sua resposta ajuda a melhorar a ajuda.</t>
                             <t t-else="">
-                                Isso ajudou?
-                                <button class="btn btn-light" t-on-click="() => this.avaliar(true)">👍 Sim</button>
-                                <button class="btn btn-light" t-on-click="() => this.avaliar(false)">👎 Não</button>
+                                <span>Isso resolveu?</span>
+                                <button class="btn btn-light" t-on-click="() => this.avaliar(true)"><i class="fa fa-thumbs-o-up"/> Sim</button>
+                                <button class="btn btn-light" t-on-click="() => this.avaliar(false)"><i class="fa fa-thumbs-o-down"/> Não</button>
                             </t>
                         </div>
                     </t>
 
                     <!-- Sem busca: ajuda desta tela e mais procurados -->
                     <t t-elif="!state.consulta.trim()">
+                        <button t-if="implantacao" type="button" class="o_bt_ajuda__implantacao" t-on-click="() => this.ajuda.abrirPrimeirosPassos()">
+                            <i class="fa fa-rocket"/>
+                            <span><b>Primeiros passos: <t t-esc="implantacao.feitos"/> de <t t-esc="implantacao.total"/></b>
+                                <small>Falta(m) <t t-esc="implantacao.faltam"/> para abrir a casa. Continuar ›</small></span>
+                        </button>
                         <t t-if="daTela.length">
-                            <div class="o_bt_ajuda__grupo">Ajuda desta tela</div>
+                            <div class="o_bt_ajuda__grupo">Sugestões para esta tela</div>
                             <button t-foreach="daTela" t-as="a" t-key="a.id" class="o_bt_ajuda__item" t-on-click="() => this.abrirArtigo(a)">
                                 <i class="fa fa-question-circle"/> <t t-esc="a.titulo"/>
                             </button>
@@ -70,32 +87,50 @@
                         <t t-if="r.artigos.length">
                             <div class="o_bt_ajuda__grupo">Como fazer</div>
                             <button t-foreach="r.artigos" t-as="a" t-key="a.id" class="o_bt_ajuda__item" t-on-click="() => this.abrirArtigo(a)">
-                                <strong t-esc="a.titulo"/>
+                                <strong t-out="realce(a.titulo)"/>
+                                <small t-if="a.resumo" class="d-block" t-out="realce(a.resumo)"/>
                                 <small t-if="a.caminho" class="d-block text-muted" t-esc="a.caminho"/>
                             </button>
                         </t>
                         <t t-if="r.telas.length">
                             <div class="o_bt_ajuda__grupo">Telas</div>
                             <button t-foreach="r.telas" t-as="t" t-key="t.id" class="o_bt_ajuda__item" t-on-click="() => this.ajuda.abrirTela(t.acao)">
-                                <i class="fa fa-arrow-right"/> <t t-esc="t.nome"/>
+                                <i class="fa fa-arrow-right"/> <t t-out="realce(t.nome)"/>
                                 <small class="d-block text-muted" t-esc="t.caminho"/>
                             </button>
                         </t>
                         <t t-if="r.chaves.length">
                             <div class="o_bt_ajuda__grupo">Configurações (liga / desliga)</div>
                             <button t-foreach="r.chaves" t-as="c" t-key="c.campo" class="o_bt_ajuda__item"
-                                    t-on-click="() => this.ajuda.abrirTela('boteco_base.action_boteco_central_recursos', c.campo)">
+                                    t-on-click="() => this.ajuda.abrirTela('boteco_base.action_boteco_vitrine')">
                                 <i t-attf-class="fa {{ c.ligado ? 'fa-toggle-on text-success' : 'fa-toggle-off' }}"/> <t t-esc="c.nome"/>
                             </button>
                         </t>
                         <div t-if="!r.artigos.length and !r.telas.length and !r.chaves.length" class="o_bt_ajuda__vazio">
                             <p><strong>Não achei nada para “<t t-esc="state.consulta"/>”.</strong></p>
-                            <p class="text-muted">Tente outras palavras (ex.: “fornecedor”, “mesa”, “impressora”). A sua busca foi anotada para criarmos essa ajuda.</p>
-                            <button class="btn btn-secondary" t-on-click="pedirAjuda"><i class="fa fa-whatsapp"/> Pedir ajuda no WhatsApp</button>
+                            <p class="text-muted">Tente outras palavras (ex.: “fornecedor”, “mesa”, “impressora”).</p>
+                            <div t-if="state.perguntou" class="alert alert-success" role="status">
+                                Pergunta enviada ao Assistente do Bar5, com a tela em que você está. A resposta vira um artigo aqui na ajuda.
+                            </div>
+                            <t t-elif="state.perguntando">
+                                <label class="form-label fw-bold" for="bt-pergunta">Conte o que você quer fazer</label>
+                                <textarea id="bt-pergunta" class="form-control mb-2" rows="3" t-model="state.pergunta"/>
+                                <button class="btn btn-primary w-100" t-on-click="enviarPergunta"><i class="fa fa-paper-plane"/> Enviar pergunta</button>
+                            </t>
+                            <button t-else="" class="btn btn-primary w-100 mb-2"
+                                    t-on-click="() => { this.state.perguntando = true; this.state.pergunta = this.state.consulta; }">
+                                <i class="fa fa-comments"/> Perguntar ao Assistente do Bar5
+                            </button>
+                            <button class="btn btn-link w-100" t-on-click="pedirAjuda"><i class="fa fa-whatsapp"/> Ou pedir ajuda no WhatsApp</button>
                         </div>
                     </t>
                 </div>
             </aside>
+            <div t-if="state.foto" class="o_bt_ajuda__lightbox" role="dialog" aria-label="Foto ampliada"
+                 t-on-click="() => this.state.foto = null">
+                <img t-att-src="state.foto" alt="Foto ampliada da tela"/>
+                <button type="button" class="btn btn-light" aria-label="Fechar foto"><i class="fa fa-times"/></button>
+            </div>
         </t>
     </t>
 </templates>

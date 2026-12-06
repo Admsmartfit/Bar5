@@ -1,0 +1,14 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "conciliacao_cartoes",
+      "nome": "Conferência de cartões e Pix (repasses e taxas)",
+      "categoria": "Financeiro e caixa",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Cada venda no cartão/Pix vira um \"a receber\" com taxa e data. Importe o extrato da maquininha (CSV/Excel) e do banco (OFX): o sistema confere taxa cobrada x contratada, repasse atrasado, estorno e Pix sem venda. Card no Painel do dono.",
+      "depende": [],
+      "desde": "2026-10-01"
+    }
+  ]
+}

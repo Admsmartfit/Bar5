@@ -1,0 +1,25 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "reservas_mesas",
+      "nome": "Reserva de mesas, lembretes e lista de espera",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Página pública /reservar (link para Instagram e WhatsApp), reserva no mapa do salão, lembrete na véspera e 3 h antes, lista de espera e no-show automático.",
+      "depende": [],
+      "desde": "2026-10-01"
+    },
+    {
+      "chave": "reserva_sinal",
+      "nome": "Cobrar sinal (Pix) em reservas de grupo grande",
+      "categoria": "Clientes",
+      "quem_usa": "dono e caixa",
+      "para_que_serve": "Grupos grandes pagam um sinal pelo Pix (QR com valor e código da reserva). Sem sinal em 24 h, a reserva é cancelada. O sinal é avisado ao caixa quando o grupo chega.",
+      "depende": [
+        "reservas_mesas"
+      ],
+      "desde": "2026-10-01"
+    }
+  ]
+}

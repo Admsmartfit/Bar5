@@ -29,6 +29,7 @@ ACOES = [
     ("fiscal", "Controle fiscal"),
     ("lgpd", "Dados pessoais (LGPD)"),
     ("atualizacao", "Atualização do sistema"),
+    ("recurso", "Recurso ligado/desligado"),
     ("outro", "Outro"),
 ]
 

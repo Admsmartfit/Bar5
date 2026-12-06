@@ -8,8 +8,9 @@
 """
 
 import os
+from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.modules.module import get_module_path
 
 PERFIS_AJUDA = [
@@ -45,6 +46,7 @@ class BotecoAjudaArtigo(models.Model):
     sequencia = fields.Integer(default=50)
     padrao = fields.Boolean("Veio com o sistema", default=False, readonly=True)
     active = fields.Boolean(default=True)
+    visualizacoes = fields.Integer("Vezes aberto", readonly=True, default=0)
     uteis = fields.Integer("👍", readonly=True)
     nao_uteis = fields.Integer("👎", readonly=True)
 
@@ -123,7 +125,36 @@ class BotecoAjudaArtigo(models.Model):
             for nome, campo in empresa._fields.items():
                 if nome.startswith("boteco_flag_"):
                     chaves.append({"campo": nome, "nome": campo.string, "ligado": bool(empresa[nome])})
-        return {"artigos": artigos, "telas": telas, "chaves": chaves, "perfil": perfil}
+        return {"artigos": artigos, "telas": telas, "chaves": chaves, "perfil": perfil,
+                "chips": self._chips(artigos), "implantacao": self._implantacao_pendente(perfil)}
+
+    @api.model
+    def _chips(self, artigos, limite=6):
+        """Atalhos abaixo da busca: o que mais procuraram (e acharam) nos últimos 30 dias; sem histórico, os mais vistos."""
+        desde = fields.Datetime.now() - timedelta(days=30)
+        self.env.cr.execute("""
+            SELECT lower(termo), count(*) FROM boteco_ajuda_busca
+             WHERE achou AND NOT coalesce(nao_ajudou, false) AND NOT coalesce(pergunta, false) AND create_date >= %s
+             GROUP BY lower(termo) ORDER BY count(*) DESC LIMIT %s""", (desde, limite))
+        chips = [termo for termo, _qtd in self.env.cr.fetchall() if termo]
+        if len(chips) < limite:
+            vistos = self.sudo().search([("id", "in", [a["id"] for a in artigos])], order="visualizacoes desc, sequencia",
+                                        limit=limite)
+            chips += [a.titulo for a in vistos if a.titulo.lower() not in chips][: limite - len(chips)]
+        return chips
+
+    @api.model
+    def _implantacao_pendente(self, perfil):
+        """Indicador dos Primeiros passos dentro da ajuda (só para o dono, enquanto a casa não abriu)."""
+        if perfil != "dono" or not self.env.company.boteco_recurso_ativo("assistente_implantacao"):
+            return False
+        try:
+            estado = self.env["boteco.implantacao"].estado()
+        except Exception:  # noqa: BLE001 — a ajuda nunca quebra por causa do indicador
+            return False
+        if estado.get("concluida") or not estado.get("faltam"):
+            return False
+        return {"faltam": estado["faltam"], "feitos": estado["feitos"], "total": estado["total"]}
 
     @api.model
     def registrar_busca(self, termo, achou, artigo_id=False, tela=False):
@@ -131,6 +162,40 @@ class BotecoAjudaArtigo(models.Model):
         if termo:
             self.env["boteco.ajuda.busca"].sudo().create({
                 "termo": termo, "achou": bool(achou), "artigo_id": artigo_id or False, "tela": (tela or "")[:120],
+            })
+        return True
+
+    @api.model
+    def visualizar(self, artigo_id):
+        """Conta quantas vezes o artigo foi aberto (métrica para saber o que mais precisam)."""
+        artigo = self.sudo().browse(int(artigo_id)).exists()
+        if artigo:
+            self.env.cr.execute("UPDATE boteco_ajuda_artigo SET visualizacoes = coalesce(visualizacoes, 0) + 1 WHERE id = %s",
+                                (artigo.id,))
+            artigo.invalidate_recordset(["visualizacoes"])
+        return True
+
+    @api.model
+    def perguntar(self, pergunta, tela=False, termo=False):
+        """"Perguntar ao Assistente do Bar5": a dúvida vai com a tela e a busca para a fila de perguntas do dono.
+
+        Hoje quem responde é o dono/suporte (vira um artigo novo); a mesma fila pode ser ligada a uma IA depois."""
+        texto = (pergunta or termo or "").strip()
+        if not texto:
+            return False
+        registro = self.env["boteco.ajuda.busca"].sudo().create({
+            "termo": (termo or texto)[:120], "achou": False, "tela": (tela or "")[:120],
+            "pergunta": True, "detalhe": texto[:2000],
+        })
+        donos = self.env.ref("boteco_base.group_dono").users.filtered(lambda u: not u.share and u.active)
+        tipo = self.env.ref("mail.mail_activity_data_todo", raise_if_not_found=False)
+        modelo = self.env["ir.model"]._get_id("boteco.ajuda.busca")
+        for dono in donos[:5]:
+            self.env["mail.activity"].sudo().create({
+                "res_model_id": modelo, "res_id": registro.id, "user_id": dono.id,
+                "activity_type_id": tipo.id if tipo else False,
+                "summary": _("Pergunta na ajuda: %s", texto[:80]),
+                "note": _("%(quem)s perguntou na tela %(tela)s.", quem=self.env.user.name, tela=tela or "-"),
             })
         return True
 
@@ -148,6 +213,7 @@ class BotecoAjudaArtigo(models.Model):
 
 class BotecoAjudaBusca(models.Model):
     _name = "boteco.ajuda.busca"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "O que estão procurando na ajuda"
     _order = "create_date desc"
     _rec_name = "termo"
@@ -159,3 +225,6 @@ class BotecoAjudaBusca(models.Model):
     achou = fields.Boolean("Achou resposta")
     nao_ajudou = fields.Boolean("Disse que não ajudou")
     artigo_id = fields.Many2one("boteco.ajuda.artigo", string="Artigo", ondelete="set null")
+    pergunta = fields.Boolean("Pergunta ao assistente", index=True)
+    detalhe = fields.Text("Pergunta")
+    respondida = fields.Boolean("Respondida")

@@ -7,3 +7,5 @@ from . import test_atualizacao
 from . import test_aparencia
 from . import test_sem_enterprise
 from . import test_pin_desbloqueio
+from . import test_recurso
+from . import test_central_ajuda

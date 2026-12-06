@@ -1,0 +1,14 @@
+{
+  "_leia": "Catálogo da Vitrine de Recursos. Cada item = uma chave boteco_flag_<chave> da empresa. Recurso novo: acrescente aqui (desligado por padrão) e ele aparece com o selo NOVO.",
+  "recursos": [
+    {
+      "chave": "cotacoes_externas",
+      "nome": "Receber cotações do serviço externo (API)",
+      "categoria": "Compras",
+      "quem_usa": "dono e gerente",
+      "para_que_serve": "O serviço externo (WhatsApp, sites, Instagram, fotos) manda os preços já limpos pela API. O Odoo grava, atualiza a cotação em aberto e avisa as oportunidades. Endereço e token em Compras › Integração de cotações.",
+      "depende": [],
+      "desde": "2026-10-01"
+    }
+  ]
+}

@@ -28,7 +28,7 @@ body { padding-bottom: 84px; }
     &::-webkit-scrollbar { display: none; }
 }
 .bt-oferta {
-    flex: 0 0 min(78vw, 300px); scroll-snap-align: start; display: flex; gap: 10px; align-items: center; text-align: left;
+    flex: 0 0 #{"min(78vw, 300px)"}; scroll-snap-align: start; display: flex; gap: 10px; align-items: center; text-align: left;
     border: 0; border-radius: 16px; background: #fff; padding: 8px; min-height: 84px; font-size: 15px;
     box-shadow: 0 4px 14px rgba(180, 83, 9, .15);
     &--ok { animation: bt-ok .5s ease; }

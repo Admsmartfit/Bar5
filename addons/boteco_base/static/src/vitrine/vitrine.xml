@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="boteco_base.VitrineRecursos">
+        <div class="o_bt_vitrine o_bt_ui o_action">
+            <t t-set="d" t-value="state.dados"/>
+            <header class="o_bt_vitrine__topo">
+                <div class="o_bt_vitrine__titulo">
+                    <div class="o_bt_vitrine__sobre">Configuração</div>
+                    <h1>Vitrine de Recursos</h1>
+                    <p>Ligue só o que o seu bar usa. Desligar volta ao normal e não apaga nenhum dado.</p>
+                </div>
+                <div class="o_bt_vitrine__acoes">
+                    <span t-if="d" class="o_bt_vitrine__contador"><b t-esc="d.ligados"/> de <t t-esc="d.total"/> ligados</span>
+                    <label class="o_bt_vitrine__busca">
+                        <i class="fa fa-search" aria-hidden="true"/>
+                        <span class="visually-hidden">Buscar recurso</span>
+                        <input type="search" class="form-control" placeholder="Buscar recurso…" t-model="state.busca"/>
+                    </label>
+                    <button class="btn btn-light" t-on-click="ajustes" title="Tolerâncias, faixas de rede, horários e outros ajustes de cada recurso">
+                        <i class="fa fa-sliders"/> Ajustes avançados
+                    </button>
+                </div>
+            </header>
+
+            <div t-if="!d" class="o_bt_vitrine__grade">
+                <div t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i" class="o_bt_vitrine__cartao o_bt_vitrine__cartao--esqueleto"/>
+            </div>
+
+            <t t-else="">
+                <nav class="o_bt_vitrine__categorias" aria-label="Categorias">
+                    <button t-foreach="categorias" t-as="c" t-key="c.nome" type="button"
+                            t-att-aria-pressed="state.categoria === c.nome ? 'true' : 'false'"
+                            t-on-click="() => this.state.categoria = c.nome">
+                        <t t-esc="c.nome"/> <span t-esc="c.qtd"/>
+                    </button>
+                </nav>
+
+                <section t-if="novos.length" class="o_bt_vitrine__novidades" role="status">
+                    <i class="fa fa-star" aria-hidden="true"/>
+                    <span><b><t t-esc="novos.length"/> recurso(s) novo(s)</b> chegaram nas últimas atualizações.
+                        Recursos novos vêm desligados: leia e ligue quando quiser.</span>
+                </section>
+
+                <div t-if="state.aviso" class="o_bt_vitrine__aviso" role="status" t-esc="state.aviso"/>
+                <div t-if="!d.pode_mudar" class="alert alert-info">Só o dono liga e desliga recursos. Você pode consultar o que cada um faz.</div>
+
+                <div class="o_bt_vitrine__grade">
+                    <article t-foreach="lista" t-as="r" t-key="r.chave" class="o_bt_vitrine__cartao"
+                             t-att-data-ligado="r.ligado ? '1' : '0'" t-att-data-embreve="r.em_breve ? '1' : '0'">
+                        <div class="o_bt_vitrine__cabeca">
+                            <div class="o_bt_vitrine__icone" t-att-data-cat="r.categoria" t-esc="sigla(r)"/>
+                            <div class="o_bt_vitrine__nome">
+                                <h2>
+                                    <t t-esc="r.nome"/>
+                                    <span t-if="r.novo" class="o_bt_vitrine__selo">NOVO</span>
+                                    <span t-if="r.em_breve" class="o_bt_vitrine__selo o_bt_vitrine__selo--breve">EM BREVE</span>
+                                </h2>
+                                <small><t t-esc="r.categoria"/> · usado por <t t-esc="r.quem_usa"/></small>
+                            </div>
+                            <button type="button" class="o_bt_vitrine__chave" role="switch"
+                                    t-att-aria-checked="r.ligado ? 'true' : 'false'"
+                                    t-att-aria-label="(r.ligado ? 'Desligar ' : 'Ligar ') + r.nome"
+                                    t-att-disabled="!d.pode_mudar or r.em_breve or state.ocupado"
+                                    t-on-click="() => this.alternar(r)">
+                                <span/>
+                            </button>
+                        </div>
+                        <p class="o_bt_vitrine__serve"><b>Para que serve:</b> <t t-esc="r.para_que_serve"/></p>
+                        <p t-if="r.ao_ligar" class="o_bt_vitrine__muda"><b>Ao ligar:</b> <t t-esc="r.ao_ligar"/></p>
+                        <p t-if="r.depende.length" class="o_bt_vitrine__depende">
+                            Precisa de: <t t-esc="r.depende.join(', ')"/> (liga junto)
+                        </p>
+                        <footer>
+                            <span class="o_bt_vitrine__estado" t-esc="r.em_breve ? 'Em construção' : (r.ligado ? 'Ligado' : 'Desligado')"/>
+                            <button type="button" class="btn btn-link btn-sm px-0" t-on-click="() => this.comoUsar(r)">Como usar ›</button>
+                        </footer>
+                    </article>
+                </div>
+                <p t-if="!lista.length" class="o_bt_vitrine__vazio">Nenhum recurso com esse nome. Tente outra palavra.</p>
+                <p class="o_bt_vitrine__rodape">Toda mudança fica registrada na auditoria (quem ligou e quando).
+                    Recursos novos que chegam pelo "Atualizar sistema" entram desligados, com o selo NOVO.</p>
+            </t>
+        </div>
+    </t>
+</templates>
