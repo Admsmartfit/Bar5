@@ -12,6 +12,8 @@ _logger = logging.getLogger(__name__)
 class BotecoPinController(http.Controller):
     def _rede_liberada(self):
         empresa = request.env["res.company"].sudo().search([], order="id", limit=1)
+        if empresa.boteco_flag_pin_fora_da_rede:  # liberado na Central de Recursos (testes)
+            return True
         return ip_na_rede(request.httprequest.remote_addr, empresa.boteco_rede_sistema)
 
     @http.route("/boteco/pin", type="http", auth="public", website=False, sitemap=False)

@@ -197,6 +197,13 @@
                         <page string="Opcionais" name="g5">
                             <div class="o_bt_recursos">
                                 <div class="o_bt_recurso">
+                                    <field name="boteco_flag_pin_fora_da_rede" widget="boolean_toggle" nolabel="1"/>
+                                    <div class="o_bt_recurso__texto">
+                                        <label for="boteco_flag_pin_fora_da_rede" class="o_bt_recurso__nome"/>
+                                        <div class="o_bt_recurso__ajuda">Abre a tela de PIN (/boteco/pin) também pelo endereço da internet, para testar o garçom, o caixa e a cozinha de fora do bar. Os bloqueios por PIN errado continuam valendo. <b>Desligue quando terminar os testes.</b></div>
+                                    </div>
+                                </div>
+                                <div class="o_bt_recurso">
                                     <field name="boteco_flag_mensagens" widget="boolean_toggle" nolabel="1"/>
                                     <div class="o_bt_recurso__texto">
                                         <label for="boteco_flag_mensagens" class="o_bt_recurso__nome"/>

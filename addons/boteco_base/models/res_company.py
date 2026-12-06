@@ -145,6 +145,11 @@ class ResCompany(models.Model):
         help="Item que entrou no carrinho do QR/tablet com preço de happy hour mantém esse preço se o pedido "
         "chegar até esses minutos depois do fim. 0 = vale o preço da hora do envio.",
     )
+    boteco_flag_pin_fora_da_rede = fields.Boolean(
+        string="Entrar por PIN também fora da rede do bar (só para testes)", default=False,
+        help="Libera a tela /boteco/pin pelo endereço da internet. Os bloqueios por tentativas erradas continuam. "
+             "Desligue depois dos testes: PIN de 4 números é fácil de adivinhar.",
+    )
     boteco_flag_mensagens = fields.Boolean(
         string="Mensagens e notas internas nas telas (Enviar mensagem, Notas internas, histórico)", default=False,
         help="Desligado, a coluna de conversa do lado dos cadastros some (os registros continuam guardados).",
