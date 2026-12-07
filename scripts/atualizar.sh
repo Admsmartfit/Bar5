@@ -7,6 +7,8 @@
 #
 # Faça fora do horário de funcionamento: o sistema fica fora do ar por alguns minutos.
 set -Eeuo pipefail
+# Nunca parar calado: mostra a linha e o comando que falhou
+trap 'echo "ERRO: a atualização parou na linha $LINENO ($BASH_COMMAND). Nada foi atualizado." >&2' ERR
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 set -a; # shellcheck disable=SC1091
@@ -30,7 +32,15 @@ docker compose build $PUXAR_BASE -q odoo
 
 echo "==> 1/4 Backup antes de atualizar"
 docker compose exec -T backup bash /usr/local/bin/backup-loop.sh --uma-vez
-DUMP="$(ls -1t "${BACKUP_DIR:-./backups}"/boteco-*.dump | head -1)"
+# A pasta de verdade é a que está montada no contêiner de backup (pode ser diferente do BACKUP_DIR do .env,
+# se o .env mudou depois que o contêiner foi criado)
+PASTA_BACKUP="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/backups"}}{{.Source}}{{end}}{{end}}'   "$(docker compose ps -q backup)" 2>/dev/null || true)"
+PASTA_BACKUP="${PASTA_BACKUP:-${BACKUP_DIR:-./backups}}"
+DUMP="$(ls -1t "$PASTA_BACKUP"/boteco-*.dump 2>/dev/null | head -1 || true)"
+if [[ -z "$DUMP" ]]; then
+  echo "ERRO: o backup não apareceu em $PASTA_BACKUP. Por segurança, nada foi atualizado." >&2
+  exit 1
+fi
 echo "    guardado: $DUMP"
 
 echo "==> 2/4 Parando o Odoo"
