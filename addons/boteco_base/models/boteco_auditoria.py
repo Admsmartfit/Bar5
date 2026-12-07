@@ -30,6 +30,7 @@ ACOES = [
     ("lgpd", "Dados pessoais (LGPD)"),
     ("atualizacao", "Atualização do sistema"),
     ("recurso", "Recurso ligado/desligado"),
+    ("ajuste", "Ajuste do bar alterado"),
     ("outro", "Outro"),
 ]
 

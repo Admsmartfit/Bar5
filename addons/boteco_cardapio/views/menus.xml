@@ -18,4 +18,10 @@
     <!-- Configuração > Salão e produção -->
     <menuitem id="menu_boteco_mesas" name="Mesas e plantas do salão" parent="boteco_base.menu_boteco_sec_salao_config"
               sequence="10" action="pos_restaurant.action_restaurant_floor_form"/>
+
+    <!-- Ajustes do Bar (Etapa 4): estes menus de configuração agora moram dentro de "Ajustes do Bar".
+         Ficam só para o suporte, em modo desenvolvedor (nada foi apagado). -->
+    <record id="menu_boteco_mesas" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
 </odoo>

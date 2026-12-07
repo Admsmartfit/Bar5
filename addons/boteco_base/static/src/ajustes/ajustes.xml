@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Um ajuste (campo) com o controle certo para o tipo -->
+    <t t-name="boteco_base.AjustesCampo">
+        <div t-attf-class="o_bt_aj__campo {{ state.destaque === c.chave ? 'o_bt_aj__destaque' : '' }} {{ c.chave in state.alterados ? 'o_bt_aj__mudou' : '' }}"
+             t-att-id="'bt-ajuste-' + c.chave">
+            <t t-if="c.tipo === 'boolean'">
+                <div class="o_bt_aj__linha">
+                    <label class="o_bt_aj__rotulo" t-att-for="'bt-c-' + c.chave" t-esc="c.rotulo"/>
+                    <button type="button" class="o_bt_aj__chave" role="switch" t-att-id="'bt-c-' + c.chave"
+                            t-att-aria-checked="valor(c) ? 'true' : 'false'" t-att-disabled="!state.dados.pode_editar"
+                            t-on-click="() => this.mudar(c, !this.valor(c))"><span/></button>
+                </div>
+            </t>
+            <t t-else="">
+                <label class="o_bt_aj__rotulo" t-att-for="'bt-c-' + c.chave" t-esc="c.rotulo"/>
+                <select t-if="c.tipo === 'selection'" class="form-select" t-att-id="'bt-c-' + c.chave"
+                        t-att-disabled="!state.dados.pode_editar" t-on-change="(ev) => this.mudar(c, ev.target.value)">
+                    <option t-foreach="c.opcoes" t-as="o" t-key="o[0]" t-att-value="o[0]" t-att-selected="String(valor(c)) === o[0]" t-esc="o[1]"/>
+                </select>
+                <textarea t-elif="c.tipo === 'text'" class="form-control" rows="3" t-att-id="'bt-c-' + c.chave"
+                          t-att-disabled="!state.dados.pode_editar" t-att-value="valor(c) or ''"
+                          t-on-change="(ev) => this.mudar(c, ev.target.value)"/>
+                <input t-else="" class="form-control" t-att-id="'bt-c-' + c.chave"
+                       t-att-type="c.tipo === 'char' ? 'text' : 'number'" t-att-step="c.tipo === 'integer' ? '1' : '0.01'"
+                       t-att-inputmode="c.tipo === 'char' ? 'text' : 'decimal'"
+                       t-att-disabled="!state.dados.pode_editar" t-att-value="valor(c) === false ? '' : valor(c)"
+                       t-on-change="(ev) => this.mudar(c, ev.target.value)"/>
+            </t>
+            <small t-if="c.ajuda" class="o_bt_aj__ajuda" t-esc="c.ajuda"/>
+        </div>
+    </t>
+
+    <t t-name="boteco_base.AjustesBar">
+        <div class="o_bt_aj o_bt_ui o_action">
+            <t t-set="d" t-value="state.dados"/>
+            <header class="o_bt_aj__topo">
+                <div>
+                    <div class="o_bt_aj__sobre">Configuração</div>
+                    <h1>Ajustes do Bar</h1>
+                </div>
+                <div class="o_bt_aj__busca">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="form-control" placeholder="Buscar ajuste: taxa, wifi, impressora, happy hour…"
+                           aria-label="Buscar ajuste" t-model="state.busca"/>
+                    <div t-if="state.busca.trim().length &gt;= 2" class="o_bt_aj__resultados" role="listbox">
+                        <button t-foreach="resultados" t-as="r" t-key="r.id" type="button" role="option" t-on-click="() => this.irPara(r)">
+                            <b t-esc="r.titulo"/><small t-esc="r.onde"/>
+                        </button>
+                        <div t-if="!resultados.length" class="o_bt_aj__nada">Nenhum ajuste com “<t t-esc="state.busca"/>”.</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="o_bt_aj__corpo">
+                <nav class="o_bt_aj__lado" aria-label="Áreas dos ajustes">
+                    <button t-foreach="abas" t-as="a" t-key="a.codigo" type="button"
+                            t-att-aria-current="state.aba === a.codigo ? 'page' : null"
+                            t-on-click="() => this.state.aba = a.codigo">
+                        <i t-attf-class="fa {{ a.icone }}" aria-hidden="true"/>
+                        <span><t t-esc="a_index + 1"/>. <t t-esc="a.nome"/></span>
+                    </button>
+                </nav>
+
+                <main class="o_bt_aj__conteudo">
+                    <div t-if="!d" class="o_bt_aj__secao o_bt_aj__esqueleto"/>
+                    <t t-else="">
+                        <h2 class="o_bt_aj__titulo-aba"><i t-attf-class="fa {{ abaAtual.icone }}"/> <t t-esc="abaAtual.nome"/></h2>
+                        <div t-if="!d.pode_editar" class="alert alert-info">Você pode consultar. Só o dono ou o gerente mudam os ajustes.</div>
+
+                        <!-- Aba 6: Recursos do sistema (a mesma vitrine, embutida) -->
+                        <VitrineRecursos t-if="state.aba === 'recursos'" embutido="true" onMudou.bind="recursosMudaram"/>
+
+                        <t t-else="">
+                            <!-- Abas com componente próprio (Equipe, Equipamentos…) vêm antes das seções da fachada -->
+                            <t t-if="componenteExtra" t-component="componenteExtra" ajustes="this"/>
+                            <!-- Seções montadas pela fachada: campos e opções avançadas recolhíveis -->
+                            <section t-foreach="secoesDa(state.aba)" t-as="s" t-key="s.codigo" t-att-id="'bt-ajuste-' + s.codigo"
+                                     t-attf-class="o_bt_aj__secao {{ state.destaque === s.codigo ? 'o_bt_aj__destaque' : '' }}">
+                                <header>
+                                    <h3 t-esc="s.titulo"/>
+                                    <p t-if="s.descricao" t-esc="s.descricao"/>
+                                </header>
+                                <t t-foreach="camposDa(s, false)" t-as="c" t-key="c.chave" t-call="boteco_base.AjustesCampo"/>
+                                <div t-if="s.atalhos and s.atalhos.length" class="o_bt_aj__atalhos">
+                                    <button t-foreach="s.atalhos" t-as="at" t-key="at.acao" type="button" class="btn btn-light"
+                                            t-on-click="() => this.abrir(at.acao)">
+                                        <i class="fa fa-external-link"/> <t t-esc="at.rotulo"/>
+                                    </button>
+                                </div>
+                                <t t-set="avancados" t-value="camposDa(s, true)"/>
+                                <div t-if="avancados.length" class="o_bt_aj__avancado">
+                                    <button type="button" class="btn btn-link px-0" t-att-aria-expanded="state.avancado[s.codigo] ? 'true' : 'false'"
+                                            t-on-click="() => this.state.avancado[s.codigo] = !this.state.avancado[s.codigo]">
+                                        <i t-attf-class="fa {{ state.avancado[s.codigo] ? 'fa-chevron-down' : 'fa-chevron-right' }}"/> Opções avançadas
+                                    </button>
+                                    <t t-if="state.avancado[s.codigo]">
+                                        <t t-foreach="avancados" t-as="c" t-key="c.chave" t-call="boteco_base.AjustesCampo"/>
+                                    </t>
+                                </div>
+                            </section>
+                            <div t-if="!secoesDa(state.aba).length and !componenteExtra" class="o_bt_aj__vazio">
+                                Nada para ajustar aqui com os recursos ligados agora.
+                                <button class="btn btn-link px-1" t-on-click="() => this.state.aba = 'recursos'">Ver recursos do sistema</button>
+                            </div>
+                        </t>
+                    </t>
+                </main>
+            </div>
+
+            <!-- Barra de salvar: só aparece quando algo mudou -->
+            <footer t-if="qtdAlterados" class="o_bt_aj__salvar" role="region" aria-label="Alterações não salvas">
+                <span><b t-esc="qtdAlterados"/> ajuste(s) alterado(s)</span>
+                <button class="btn btn-light" t-att-disabled="state.salvando" t-on-click="descartar">Descartar</button>
+                <button class="btn btn-primary" t-att-disabled="state.salvando" t-on-click="salvar">
+                    <t t-if="state.salvando">Salvando…</t><t t-else="">Salvar</t>
+                </button>
+            </footer>
+        </div>
+    </t>
+</templates>

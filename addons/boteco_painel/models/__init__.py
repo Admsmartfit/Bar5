@@ -6,3 +6,4 @@ from . import boteco_fechamento_dia
 from . import boteco_dre
 from . import res_users
 from . import boteco_rateio_taxa
+from . import boteco_ajustes

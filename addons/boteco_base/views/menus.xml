@@ -26,6 +26,11 @@
     * Rotina primeiro; cadastros e ajustes do sistema ficam todos em "Configuração".
     * Cada perfil só vê o que usa (grupos nos menus + "menus visíveis" do perfil).
     -->
+    <!-- Ponto único de configuração: "Ajustes do Bar" (dono e gerente) -->
+    <record id="boteco_ajustes_hub" model="ir.actions.client">
+        <field name="name">Ajustes do Bar</field>
+        <field name="tag">boteco_base.ajustes</field>
+    </record>
     <menuitem id="menu_boteco_operacao" name="Início" parent="menu_boteco_root" sequence="1"/>
     <menuitem id="menu_boteco_inicio" name="Minha tela" parent="menu_boteco_operacao" sequence="10"
               action="action_boteco_inicio"/>
@@ -52,6 +57,8 @@
     <!-- Configuração: gerente vê o operacional (impressoras, mesas...); o dono vê também sistema e equipe -->
     <menuitem id="menu_boteco_config" name="Configuração" parent="menu_boteco_root" sequence="90"
               groups="group_gerente"/>
+    <menuitem id="menu_boteco_ajustes" name="Ajustes do Bar" parent="menu_boteco_config" sequence="1"
+              action="boteco_ajustes_hub" groups="group_gerente"/>
     <menuitem id="menu_boteco_sec_sistema" name="Sistema" parent="menu_boteco_config" sequence="10" groups="group_dono"/>
     <!-- Vitrine de Recursos: liga/desliga com explicação (catálogo nos recursos.json dos módulos) -->
     <record id="action_boteco_vitrine" model="ir.actions.client">

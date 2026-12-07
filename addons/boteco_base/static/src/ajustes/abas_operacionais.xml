@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="boteco_base.AjustesAbaEquipe">
+        <section class="o_bt_aj__secao">
+            <header class="o_bt_aj__secao-topo">
+                <div><h3>Pessoas</h3><p>Quem usa o sistema, o perfil de cada um e o PIN de entrada.</p></div>
+                <button t-if="state.dados and state.dados.pode_editar" class="btn btn-primary" t-on-click="abrirNova">
+                    <i class="fa fa-plus"/> Nova pessoa
+                </button>
+            </header>
+
+            <div t-if="state.nova" class="o_bt_aj__nova" role="group" aria-label="Nova pessoa">
+                <label>Nome<input class="form-control" t-model="state.nova.nome" placeholder="ex.: Ana Souza"/></label>
+                <label>Perfil
+                    <select class="form-select" t-model="state.nova.perfil">
+                        <option t-foreach="state.dados.perfis" t-as="pf" t-key="pf.codigo" t-att-value="pf.codigo" t-esc="pf.nome"/>
+                    </select>
+                </label>
+                <label>PIN (4 a 6 números)<input class="form-control" t-model="state.nova.pin" inputmode="numeric" maxlength="6"/></label>
+                <div class="o_bt_aj__nova-acoes">
+                    <button class="btn btn-light" t-on-click="() => this.state.nova = null">Cancelar</button>
+                    <button class="btn btn-primary" t-on-click="salvarNova">Cadastrar</button>
+                </div>
+            </div>
+
+            <input t-if="state.dados and state.dados.pessoas.length &gt; 6" type="search" class="form-control o_bt_aj__filtro"
+                   placeholder="Buscar pessoa…" aria-label="Buscar pessoa" t-model="state.busca"/>
+            <div t-if="!state.dados" class="o_bt_aj__esqueleto"/>
+            <div t-else="" class="o_bt_aj__pessoas">
+                <article t-foreach="pessoas" t-as="p" t-key="p.id" class="o_bt_aj__pessoa" t-att-data-bloqueado="p.bloqueado ? '1' : '0'">
+                    <div class="o_bt_aj__avatar" t-esc="iniciais(p.nome)"/>
+                    <div class="o_bt_aj__pessoa-info">
+                        <b t-esc="p.nome"/>
+                        <small><t t-esc="p.perfil"/> · <t t-esc="p.login"/></small>
+                        <span t-if="p.bloqueado" class="o_bt_aj__selo o_bt_aj__selo--ruim">PIN bloqueado</span>
+                        <span t-elif="p.tem_pin" class="o_bt_aj__selo o_bt_aj__selo--bom">PIN ativo</span>
+                        <span t-elif="p.entra_por_pin" class="o_bt_aj__selo">Sem PIN</span>
+                        <span t-else="" class="o_bt_aj__selo">Entra com senha</span>
+                    </div>
+                    <div t-if="state.dados.pode_editar" class="o_bt_aj__pessoa-acoes">
+                        <button t-if="p.bloqueado" class="btn btn-warning btn-sm" t-on-click="() => this.desbloquear(p)">Desbloquear</button>
+                        <input class="form-control form-control-sm" inputmode="numeric" maxlength="6" placeholder="novo PIN"
+                               t-att-aria-label="'Novo PIN de ' + p.nome" t-model="state.pin[p.id]"/>
+                        <button class="btn btn-light btn-sm" t-att-disabled="!state.pin[p.id]" t-on-click="() => this.trocarPin(p)">Trocar PIN</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+        <section class="o_bt_aj__secao">
+            <header><h3>Perfis e permissões</h3><p>O que cada perfil vê e pode fazer sem chamar o gerente.</p></header>
+            <div class="o_bt_aj__atalhos">
+                <button class="btn btn-light" t-on-click="() => this.abrir('boteco_base.action_boteco_perfil')"><i class="fa fa-external-link"/> Perfis e permissões</button>
+                <button class="btn btn-light" t-on-click="() => this.abrir('boteco_base.action_boteco_pessoas')"><i class="fa fa-external-link"/> Cadastro completo das pessoas</button>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="boteco_base.AjustesAbaEquipamentos">
+        <t t-set="d" t-value="state.dados"/>
+        <section class="o_bt_aj__secao">
+            <header><h3>Impressoras por setor</h3><p>Cada setor (bar, chapa…) imprime na sua impressora. O teste mostra se está tudo certo.</p></header>
+            <div t-if="!d" class="o_bt_aj__esqueleto"/>
+            <div t-else="" class="o_bt_aj__equip">
+                <article t-foreach="d.setores" t-as="s" t-key="s.id" class="o_bt_aj__equip-cartao"
+                         t-att-data-estado="s.impressora ? s.impressora.estado : 'sem'">
+                    <header><i class="fa fa-print"/> <b t-esc="s.nome"/>
+                        <span t-if="!s.impressora" class="o_bt_aj__selo">Sem impressora</span>
+                        <span t-elif="s.impressora.estado === 'ok'" class="o_bt_aj__selo o_bt_aj__selo--bom">Funcionando</span>
+                        <span t-else="" class="o_bt_aj__selo o_bt_aj__selo--ruim">Sem resposta</span>
+                    </header>
+                    <small t-if="s.impressora" class="text-muted"><t t-esc="s.impressora.nome"/> · <t t-esc="s.impressora.ip"/>:<t t-esc="s.impressora.porta"/></small>
+                    <small t-if="s.impressora and s.impressora.erro and s.impressora.estado !== 'ok'" class="o_bt_aj__erro" t-esc="s.impressora.erro"/>
+                    <div t-if="d.pode_editar" class="o_bt_aj__equip-acoes">
+                        <input class="form-control" inputmode="decimal" placeholder="IP, ex.: 192.168.15.50"
+                               t-att-aria-label="'IP da impressora do ' + s.nome" t-model="state.ip[s.id]"/>
+                        <button class="btn btn-primary" t-att-disabled="!state.ip[s.id] or state.ocupado === s.id" t-on-click="() => this.salvarIp(s)">Salvar e testar</button>
+                        <button t-if="s.impressora" class="btn btn-light" t-on-click="() => this.testar(s.impressora)"><i class="fa fa-print"/> Imprimir teste</button>
+                    </div>
+                    <div t-if="s.impressora and state.testes[s.impressora.id]" role="status"
+                         t-attf-class="o_bt_aj__teste {{ state.testes[s.impressora.id].ok ? 'ok' : '' }}" t-esc="state.testes[s.impressora.id].mensagem"/>
+                </article>
+            </div>
+            <div class="o_bt_aj__atalhos">
+                <button class="btn btn-light" t-on-click="() => this.abrir('boteco_base.action_boteco_impressora')"><i class="fa fa-external-link"/> Todas as impressoras (avançado)</button>
+            </div>
+        </section>
+
+        <section t-if="d and d.dispositivos and d.dispositivos.ligado" class="o_bt_aj__secao">
+            <header><h3>Tablets e celulares das mesas</h3><p>Aparelhos que pedem pelo autoatendimento.</p></header>
+            <p><b t-esc="d.dispositivos.tablets.length"/> tablet(s) · <b t-esc="d.dispositivos.celulares_pendentes"/> celular(es) esperando aprovação</p>
+            <div class="o_bt_aj__atalhos">
+                <button class="btn btn-light" t-on-click="() => this.abrir(d.dispositivos.acao_tablets)"><i class="fa fa-tablet"/> Tablets (parear e liberar)</button>
+                <button class="btn btn-light" t-on-click="() => this.abrir(d.dispositivos.acao_celulares)"><i class="fa fa-mobile"/> Celulares</button>
+            </div>
+        </section>
+
+        <section t-if="d" class="o_bt_aj__secao">
+            <header><h3>Saúde do servidor</h3><p>Banco, impressoras, disco e backup.</p></header>
+            <ul class="o_bt_aj__saude">
+                <li t-foreach="d.saude" t-as="i" t-key="i_index" t-att-data-estado="i.estado">
+                    <i t-attf-class="fa {{ i.estado === 'ok' ? 'fa-check-circle' : (i.estado === 'alerta' ? 'fa-exclamation-circle' : 'fa-times-circle') }}"/>
+                    <b t-esc="i.nome"/> <small t-esc="i.detalhe"/>
+                </li>
+            </ul>
+            <div class="o_bt_aj__atalhos">
+                <button class="btn btn-light" t-on-click="() => this.abrir('boteco_base.action_boteco_saude_url')"><i class="fa fa-heartbeat"/> Tela de saúde completa</button>
+                <button class="btn btn-light" t-on-click="() => this.abrir('boteco_base.action_boteco_atualizacao')"><i class="fa fa-refresh"/> Atualizar sistema</button>
+            </div>
+        </section>
+    </t>
+</templates>

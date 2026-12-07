@@ -1,5 +1,8 @@
 from odoo import api, models, tools
 
+# Menus nativos técnicos que só aparecem em modo desenvolvedor (suporte). O dono configura tudo em "Ajustes do Bar".
+MENUS_TECNICOS = ("base.menu_administration", "base.menu_management")
+
 
 class IrUiMenu(models.Model):
     _inherit = "ir.ui.menu"
@@ -13,6 +16,8 @@ class IrUiMenu(models.Model):
         perfis diferentes nunca compartilham o mesmo resultado.
         """
         visiveis = super()._visible_menu_ids(debug)
+        if not debug and not self.env.user._is_superuser():
+            visiveis = self._boteco_sem_menus_tecnicos(visiveis)
         perfil = self.env.user.boteco_perfil_id
         if not perfil or not perfil.menu_ids or self.env.user._is_superuser():
             return visiveis
@@ -24,3 +29,15 @@ class IrUiMenu(models.Model):
             if raiz in raizes:
                 permitidos.add(menu.id)
         return frozenset(permitidos)
+
+    @api.model
+    def _boteco_sem_menus_tecnicos(self, visiveis):
+        """Tira "Configurações" nativo do Odoo (e tudo abaixo dele) fora do modo desenvolvedor.
+
+        Não mexe em grupos nem apaga nada: em modo desenvolvedor (?debug=1) o suporte continua vendo tudo."""
+        raizes = [self.env.ref(x, raise_if_not_found=False) for x in MENUS_TECNICOS]
+        bloqueados = {str(m.id) for m in raizes if m}
+        if not bloqueados:
+            return visiveis
+        menus = self.sudo().browse(visiveis)
+        return frozenset(m.id for m in menus if not (set((m.parent_path or "").split("/")) & bloqueados))

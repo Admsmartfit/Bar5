@@ -344,4 +344,13 @@
               action="action_boteco_escala_regras" sequence="50"/>
     <menuitem id="menu_boteco_turnos" name="Turnos" parent="menu_boteco_sec_escala"
               action="action_boteco_turnos" sequence="60"/>
+
+    <!-- Ajustes do Bar (Etapa 4): estes menus de configuração agora moram dentro de "Ajustes do Bar".
+         Ficam só para o suporte, em modo desenvolvedor (nada foi apagado). -->
+    <record id="menu_boteco_escala_regras" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_turnos" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
 </odoo>

@@ -58,6 +58,7 @@ Fundação do Sistema Boteco Raiz (Etapa 0 do PRD).
         "data/boteco_ajuda_artigos.xml",
         "data/boteco_implantacao_data.xml",
         "data/precisao_data.xml",
+        "data/menus_ajustes_data.xml",
     ],
     "assets": {
         "web.assets_backend": [
@@ -71,6 +72,11 @@ Fundação do Sistema Boteco Raiz (Etapa 0 do PRD).
             "boteco_base/static/src/ajuda/ajuda.js",
             "boteco_base/static/src/ajuda/ajuda.xml",
             "boteco_base/static/src/ajuda/ajuda.scss",
+            "boteco_base/static/src/ajustes/ajustes.js",
+            "boteco_base/static/src/ajustes/ajustes.xml",
+            "boteco_base/static/src/ajustes/ajustes.scss",
+            "boteco_base/static/src/ajustes/abas_operacionais.js",
+            "boteco_base/static/src/ajustes/abas_operacionais.xml",
             "boteco_base/static/src/vitrine/vitrine.js",
             "boteco_base/static/src/vitrine/vitrine.xml",
             "boteco_base/static/src/vitrine/vitrine.scss",

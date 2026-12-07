@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="boteco_base.VitrineRecursos">
-        <div class="o_bt_vitrine o_bt_ui o_action">
+        <div t-attf-class="o_bt_vitrine o_bt_ui {{ props.embutido ? 'o_bt_vitrine--embutida' : 'o_action' }}">
             <t t-set="d" t-value="state.dados"/>
-            <header class="o_bt_vitrine__topo">
+            <header t-if="!props.embutido" class="o_bt_vitrine__topo">
                 <div class="o_bt_vitrine__titulo">
                     <div class="o_bt_vitrine__sobre">Configuração</div>
                     <h1>Vitrine de Recursos</h1>
@@ -27,6 +27,10 @@
             </div>
 
             <t t-else="">
+                <div t-if="props.embutido" class="o_bt_vitrine__embutida-topo">
+                    <span class="o_bt_vitrine__contador"><b t-esc="d.ligados"/> de <t t-esc="d.total"/> ligados</span>
+                    <input type="search" class="form-control" placeholder="Buscar recurso…" aria-label="Buscar recurso" t-model="state.busca"/>
+                </div>
                 <nav class="o_bt_vitrine__categorias" aria-label="Categorias">
                     <button t-foreach="categorias" t-as="c" t-key="c.nome" type="button"
                             t-att-aria-pressed="state.categoria === c.nome ? 'true' : 'false'"

@@ -17,6 +17,9 @@ from . import res_config_settings
 from . import odoobot
 from . import boteco_ajuda
 from . import boteco_recurso
+from . import boteco_ajustes
 from . import boteco_implantacao
 from . import boteco_assistente
 from . import boteco_wifi
+from . import boteco_ajustes_base
+from . import boteco_ajustes_operacional

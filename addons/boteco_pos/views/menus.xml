@@ -27,4 +27,10 @@
               sequence="40" action="action_boteco_motivo" groups="boteco_base.group_dono"/>
     <menuitem id="menu_boteco_bairros" name="Bairros e taxas de entrega" parent="boteco_base.menu_boteco_sec_salao_config"
               sequence="50" action="action_boteco_bairro" groups="boteco_base.group_dono"/>
+
+    <!-- Ajustes do Bar (Etapa 4): estes menus de configuração agora moram dentro de "Ajustes do Bar".
+         Ficam só para o suporte, em modo desenvolvedor (nada foi apagado). -->
+    <record id="menu_boteco_motivos" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
 </odoo>

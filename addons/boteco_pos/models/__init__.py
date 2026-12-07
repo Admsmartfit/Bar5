@@ -12,3 +12,4 @@ from . import pos_note
 from . import pos_payment_method
 from . import boteco_crm
 from . import boteco_delivery
+from . import boteco_ajustes

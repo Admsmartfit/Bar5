@@ -9,3 +9,7 @@ from . import test_sem_enterprise
 from . import test_pin_desbloqueio
 from . import test_recurso
 from . import test_central_ajuda
+from . import test_ajustes_menu
+from . import test_ajustes_hub
+from . import test_ajustes_fachada
+from . import test_ajustes_operacional

@@ -65,6 +65,7 @@ export class VitrineRecursos extends Component {
             const res = await this.orm.call("boteco.recurso", "alternar", [r.chave, !r.ligado]);
             this.state.dados = res.vitrine;
             this.state.aviso = res.aviso;
+            this.props.onMudou?.(); // embutida nos Ajustes do Bar: esconde/mostra o que depende do recurso
             clearTimeout(this._timerAviso);
             this._timerAviso = setTimeout(() => (this.state.aviso = ""), 6000);
         } catch (erro) {

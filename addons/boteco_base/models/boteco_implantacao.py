@@ -24,7 +24,7 @@ PASSOS = [
      "Garante que só quem está no bar consegue pedir pelo QR Code.", False, "auto", "_acao_wifi", None, None),
     ("equipe_pin", "equipe", "Cadastrar a equipe com perfil e PIN",
      "Pelo menos um gerente ou caixa e um garçom, cada um com o seu PIN.", True, "auto",
-     "boteco_base.action_boteco_pessoas", "cadastrar_pessoa_pin", None),
+     "ajustes:equipe", "cadastrar_pessoa_pin", None),
     ("permissoes", "equipe", "Revisar as permissões de cada perfil",
      "Decida o que o caixa e o garçom podem fazer sem chamar o gerente.", False, "visita",
      "boteco_base.action_boteco_perfil", "permissoes_perfil", None),
@@ -33,7 +33,7 @@ PASSOS = [
      "pos_restaurant.action_restaurant_floor_form", "mesas_plantas", "restaurant.table"),
     ("impressoras", "salao", "Impressoras do bar e da chapa (imprimir teste)",
      "Cada setor com a sua impressora, e o papel de teste saindo.", True, "auto",
-     "boteco_base.action_boteco_impressora", "impressora_cadastrar", None),
+     "ajustes:equipamentos", "impressora_cadastrar", None),
     ("cardapio", "salao", "Cardápio: pelo menos 10 itens com setor",
      "Foto, preço e para onde vai (bar ou chapa). Dá para importar por planilha.", True, "auto",
      "boteco_cardapio.action_boteco_cardapio", "cardapio_item", "boteco.happy.hour"),
@@ -214,9 +214,19 @@ class BotecoImplantacao(models.AbstractModel):
         if passo[5] == "visita":
             self._marcar(codigo, "feito")
         alvo = passo[6]
+        if alvo.startswith("ajustes:"):  # link direto para uma aba dos Ajustes do Bar
+            return self.acao_ajustes(alvo.split(":", 1)[1])
         if alvo.startswith("_"):
             return getattr(self, alvo)()
         return self.env["ir.actions.actions"]._for_xml_id(alvo)
+
+    @api.model
+    def acao_ajustes(self, aba):
+        """Abre "Ajustes do Bar" já na aba pedida (negocio, salao_pdv, operacao, equipe, equipamentos, recursos)."""
+        acao = self.env["ir.actions.actions"]._for_xml_id("boteco_base.boteco_ajustes_hub")
+        acao["context"] = {"aba": aba}
+        acao["params"] = {"aba": aba}
+        return acao
 
     def _acao_empresa(self):
         """Etapa 1 do assistente (só CNPJ, endereço, logo e fuso), não o cadastro completo da empresa."""

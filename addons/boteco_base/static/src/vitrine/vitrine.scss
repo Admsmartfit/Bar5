@@ -76,3 +76,9 @@
     }
 }
 @keyframes o_bt_vitrine_brilho { to { background-position: -200% 0; } }
+
+.o_bt_vitrine--embutida {
+    .o_bt_vitrine__embutida-topo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        input { max-width: 320px; min-height: 44px; border-radius: 999px; } }
+    .o_bt_vitrine__categorias { margin-top: 12px; }
+}

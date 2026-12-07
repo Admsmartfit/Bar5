@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ajustes do Bar (Etapa 4): estes menus de configuração agora moram dentro de "Ajustes do Bar".
+         Ficam só para o suporte, em modo desenvolvedor (nada foi apagado). -->
+    <record id="menu_boteco_vitrine" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_central_recursos" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_wifi" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_pessoas" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_perfis" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_impressoras" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+    <record id="menu_boteco_atualizacao" model="ir.ui.menu">
+        <field name="groups_id" eval="[Command.set([ref('base.group_no_one')])]"/>
+    </record>
+</odoo>

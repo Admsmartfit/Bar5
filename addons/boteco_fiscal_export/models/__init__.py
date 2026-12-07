@@ -5,3 +5,4 @@ from . import origens
 from . import res_company
 from . import boteco_painel
 from . import res_users
+from . import boteco_ajustes

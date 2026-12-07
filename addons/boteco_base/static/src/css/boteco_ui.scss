@@ -70,6 +70,9 @@ html[data-bt-escuro] .o_bt_ui {
                  background-color: var(--bt-ui-superficie-2); color: var(--bt-ui-texto); border-color: var(--bt-ui-borda); }
 }
 
+// Componente do Boteco dentro de outro (ex.: vitrine nos Ajustes do Bar): não inverte de novo
+html[data-bt-escuro] .o_bt_ui .o_bt_ui { filter: none; }
+
 // Acessibilidade comum a todos os componentes do Boteco
 .o_bt_ui, .o_bt_recursos, .o_bt_ajuda {
     :focus-visible { outline: var(--bt-ui-foco); outline-offset: 2px; }
