@@ -78,7 +78,7 @@
               sequence="20" action="action_boteco_atualizacao"/>
     <menuitem id="menu_boteco_ajuda_artigos" name="Artigos da ajuda" parent="menu_boteco_sec_sistema" sequence="40"
               action="action_boteco_ajuda_artigo"/>
-    <menuitem id="menu_boteco_termos" name="Termos de boteco" parent="menu_boteco_sec_sistema" sequence="90"
+    <menuitem id="menu_boteco_termos" name="Nomes dos menus" parent="menu_boteco_sec_sistema" sequence="90"
               action="action_boteco_termo"/>
 
     <menuitem id="menu_boteco_sec_equipe" name="Equipe" parent="menu_boteco_config" sequence="20" groups="group_dono"/>

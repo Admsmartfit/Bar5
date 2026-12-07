@@ -9,13 +9,13 @@ class BotecoTermo(models.Model):
     """Troca nomes de menus do Odoo por linguagem de boteco (sem mexer no código do Odoo)."""
 
     _name = "boteco.termo"
-    _description = "Termo de boteco"
+    _description = "Nome de menu"
     _order = "sequence, id"
 
     sequence = fields.Integer(default=10)
     xmlid = fields.Char("Menu (xmlid)", required=True, help="Ex.: sale.menu_sale_order")
-    nome_original = fields.Char("Nome no Odoo", readonly=True)
-    nome_boteco = fields.Char("Nome no boteco", required=True)
+    nome_original = fields.Char("Nome original", readonly=True)
+    nome_boteco = fields.Char("Nome no menu", required=True)
     active = fields.Boolean(default=True)
 
     def _aplicar(self):
